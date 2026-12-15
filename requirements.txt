@@ -1,0 +1,18 @@
+# CONTENTY Studio — Python Dependencies (excluding MCP servers)
+# Install into a local venv: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# Local transcription & SSL
+faster-whisper>=1.0.0
+certifi>=2024.0.0
+
+# Thumbnail image processing
+Pillow>=10.0.0
+
+# Direct OBS WebSocket v5 CLI (scripts/obs_ws.py)
+obsws-python>=1.7.0
+
+# YouTube private-draft upload (scripts/yt_upload.py)
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.2.0
+
+# TTS backends are installed separately: see requirements-tts.txt

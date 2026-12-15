@@ -1,0 +1,10 @@
+{
+  "name": "contenty-cloud-gen",
+  "version": "1.0.0",
+  "description": "Optional paid cloud SaaS video generation skills (Higgsfield / Soul ID / Seedance prompt planning) kept out of the core factory runtime.",
+  "skills": [
+    "skills/higgsfield-generate",
+    "skills/higgsfield-soul-id",
+    "skills/video-prompt-builder"
+  ]
+}

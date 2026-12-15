@@ -1,0 +1,19 @@
+{
+  "_comment": "Scoped editing profile: ffmpeg-skill (12 core tools) + kinocut default surface (18 tools, never profile:editor).",
+  "mcpServers": {
+    "ffmpeg-skill": {
+      "command": "python",
+      "args": ["<FFMPEG_SKILL_DIR>/mcp/server.py"],
+      "env": {
+        "FFMPEG_SKILL_MCP_TOOLS": "probe,cut,silence,fit,caption,audio,loudness,render,export,check,look"
+      }
+    },
+    "kinocut": {
+      "command": "uvx",
+      "args": ["kinocut>=2.4.0"],
+      "env": {
+        "KINOCUT_VISION_MODE": "off"
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CONTENTY Channel Contract",
+  "type": "object",
+  "required": ["schema_version", "channel_id", "display_name", "lang", "video", "audio"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "channel_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+    "display_name": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "enum": ["en", "tr"] },
+    "video": {
+      "type": "object",
+      "required": ["fps", "width", "height", "profile"],
+      "properties": {
+        "fps": { "type": "number", "minimum": 1 },
+        "width": { "type": "integer", "minimum": 320 },
+        "height": { "type": "integer", "minimum": 320 },
+        "profile": { "type": "string", "enum": ["youtube", "shorts", "podcast"] }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": ["lufs_min", "lufs_max", "true_peak_max"],
+      "properties": {
+        "lufs_min": { "type": "number" },
+        "lufs_max": { "type": "number" },
+        "true_peak_max": { "type": "number" }
+      }
+    },
+    "tts": {
+      "type": "object",
+      "required": ["backend", "voice", "speed"],
+      "properties": {
+        "backend": { "type": "string", "enum": ["kokoro", "chatterbox", "piper", "edge"] },
+        "voice": { "type": "string", "minLength": 1 },
+        "speed": { "type": "number", "minimum": 0.5, "maximum": 2.0 }
+      }
+    },
+    "template_path": { "type": "string", "minLength": 1 },
+    "thumbnail_owner": { "type": "string", "enum": ["html_template", "external", "api"] },
+    "official_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "url", "edition_date"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
+          "edition_date": { "type": "string", "minLength": 4 }
+        }
+      }
+    },
+    "vidiq_rules": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "youtube": {
+      "type": "object",
+      "required": [
+        "category_id",
+        "default_language",
+        "notify_subscribers",
+        "made_for_kids",
+        "contains_synthetic_media",
+        "token_path"
+      ],
+      "properties": {
+        "category_id": { "type": "string" },
+        "default_language": { "type": "string" },
+        "notify_subscribers": { "type": "boolean" },
+        "made_for_kids": { "type": "boolean" },
+        "contains_synthetic_media": { "type": "boolean" },
+        "token_path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "visual_brand": {
+      "type": "object",
+      "required": ["primary_hex", "accent_hex", "bg_hex", "ink_hex", "display_font", "body_font", "monogram", "image_style"],
+      "properties": {
+        "primary_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accent_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "bg_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "ink_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "display_font": { "type": "string", "minLength": 1 },
+        "body_font": { "type": "string", "minLength": 1 },
+        "monogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "image_style": { "type": "string", "minLength": 1 },
+        "banned_visuals": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

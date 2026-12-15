@@ -1,0 +1,32 @@
+{
+  "_comment": "Template MCP config — pick a scoped profile from plugins/contenty-studio/profiles/ (core, video-edit, obs-live, social-publish) and replace <PLACEHOLDERS> in your user MCP config.",
+  "mcpServers": {
+    "ffmpeg-skill": {
+      "command": "python",
+      "args": ["<FFMPEG_SKILL_DIR>/mcp/server.py"],
+      "env": {
+        "FFMPEG_SKILL_MCP_TOOLS": "probe,cut,silence,fit,caption,audio,loudness,render,export,check,look"
+      }
+    },
+    "kinocut": {
+      "command": "uvx",
+      "args": ["kinocut>=2.4.0"],
+      "env": {
+        "KINOCUT_VISION_MODE": "off"
+      }
+    },
+    "youtube-uploader": {
+      "command": "<CONTENTY_BIN>/youtube-uploader-mcp",
+      "args": [
+        "-client_secret_file",
+        "<CONTENTY_SECRETS>/client_secret.json"
+      ]
+    },
+    "youtube-studio": {
+      "command": "youtube-studio-mcp",
+      "env": {
+        "YOUTUBE_MCP_CLIENT_SECRET": "<CONTENTY_SECRETS>/client_secret.json"
+      }
+    }
+  }
+}

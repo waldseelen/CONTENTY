@@ -1,0 +1,28 @@
+{
+  "_note": "Technical preset for X (Twitter) visual cards and threads. Style tokens come from the channel lock (`studio/<id>/channel.json` -> `visual_brand`).",
+  "id": "x-card-16x9",
+  "format": {
+    "width": 1200,
+    "height": 675,
+    "hi_res": [
+      1600,
+      900
+    ],
+    "aspect": "16:9",
+    "max_card_size_mb": 5
+  },
+  "thread": {
+    "post_max_chars": 280,
+    "tco_url_length": 23,
+    "recommended_posts": [
+      4,
+      9
+    ],
+    "hook_post_target_chars": 240
+  },
+  "qc": {
+    "require_hook_score": true,
+    "min_hook_score": 60,
+    "forbid_ai_slop": true
+  }
+}

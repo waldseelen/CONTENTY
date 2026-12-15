@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; sys.argv=['stage_gate.py','hook-check']; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','scripts','stage_gate.py'),run_name='__main__')\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; sys.argv=['stage_gate.py','hook-check']; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','scripts','stage_gate.py'),run_name='__main__')\""
+          }
+        ]
+      }
+    ]
+  }
+}

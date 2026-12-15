@@ -1,0 +1,197 @@
+:root {
+  --primary: #0b1f3a;
+  --accent: #f5c518;
+  --bg: #0b111a;
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --font-display: 'Oswald', 'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 80% 25%, var(--primary), var(--bg) 72%);
+}
+
+.bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(8, 12, 18, 0.92) 0%, rgba(8, 12, 18, 0.72) 52%, rgba(8, 12, 18, 0.25) 100%);
+}
+
+/* 1. Profile 800x800 (circular safe zone 560x560) */
+.canvas-profile-800 {
+  width: 800px;
+  height: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-safe {
+  position: relative;
+  z-index: 2;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  border: 10px solid var(--accent);
+  background: rgba(10, 14, 22, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.profile-monogram {
+  font-family: var(--font-display);
+  font-size: 210px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.profile-sub {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* 2. Banner 2560x1440 (YouTube universal safe band 1546x423 centered) */
+.canvas-banner-2560 {
+  width: 2560px;
+  height: 1440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.banner-safe {
+  position: relative;
+  z-index: 2;
+  width: 1546px;
+  height: 423px;
+  padding: 44px 72px;
+  border-left: 12px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+.banner-badge {
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: 112px;
+  font-weight: 800;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.banner-sub {
+  font-family: var(--font-body);
+  font-size: 36px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* 3. Thumbnail Pro 1280x720 (no header/footer lines, clear lower-right 220x90) */
+.canvas-thumb-pro {
+  width: 1280px;
+  height: 720px;
+  padding: 64px 72px;
+  display: flex;
+  align-items: center;
+}
+
+.thumb-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.thumb-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--accent);
+  color: #0b0f17;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 6px;
+}
+
+.thumb-title {
+  font-family: var(--font-display);
+  font-size: 118px;
+  font-weight: 800;
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+}
+
+.thumb-sub {
+  font-family: var(--font-body);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+}
+
+.duration-keepout {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 220px;
+  height: 90px;
+  z-index: 2;
+  pointer-events: none;
+}

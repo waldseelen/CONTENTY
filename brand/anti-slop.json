@@ -1,0 +1,53 @@
+{
+  "_note": "Machine-readable anti-AI-slop rules adapted from blader/humanizer (MIT) for Turkish & English copy.",
+  "version": 1,
+  "banned_phrases_tr": [
+    "sadece ... değil, aynı zamanda",
+    "yalnızca ... değil, aynı zamanda",
+    "oyun değiştirici",
+    "oyunun kurallarını değiştiren",
+    "devrim niteliğinde",
+    "ezber bozan",
+    "unutmayın ki",
+    "günümüz dijital dünyasında",
+    "hızla değişen dünyamızda",
+    "sonuç olarak şunu söyleyebiliriz",
+    "derinlemesine inceleyelim",
+    "gelin birlikte keşfedelim",
+    "işte bilmeniz gerekenler",
+    "bir düşünün",
+    "sihirli değnek",
+    "buzdağının görünen kısmı",
+    "yeni bir çağın kapılarını"
+  ],
+  "banned_phrases_en": [
+    "not just",
+    "not only",
+    "game-changer",
+    "game changer",
+    "delve into",
+    "in today's fast-paced world",
+    "in an era of",
+    "tapestry",
+    "let's dive in",
+    "unlock the power",
+    "at the end of the day",
+    "it's worth noting",
+    "testament to",
+    "landscape of",
+    "double-edged sword"
+  ],
+  "structural_tells": [
+    "forced_triads: artificial three-item lists used solely for cadence",
+    "not_x_but_y: symmetrical contrast clichés replacing concrete facts",
+    "staged_openers: meta throat-clearing before stating the claim",
+    "punchy_one_line_closers: artificial mic-drop summary sentences",
+    "bold_leadin_bullets: every bullet starting with 'Bold Label: explanation'",
+    "vague_hype_adjectives: adjectives without numbers, names, or observable proof"
+  ],
+  "rewrite_rules": [
+    "Never drop verified numbers, dates, file paths, or citations when stripping AI tells.",
+    "Replace abstract hype adjectives with concrete mechanisms, measurements, or tradeoffs.",
+    "Match natural Turkish word order and spoken rhythm; prefer active verbs over nominalizations."
+  ]
+}

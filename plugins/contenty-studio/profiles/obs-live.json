@@ -1,0 +1,4 @@
+{
+  "_comment": "CLI-first OBS live/recording profile (0 MCP tools). Use scripts/obs_ws.py (status, scene, replay-save, chapter, split-record, clean-audio) and scripts/obs_health.py instead of loading 148 OBS_MCP tools.",
+  "mcpServers": {}
+}

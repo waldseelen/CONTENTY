@@ -1,0 +1,4 @@
+{
+  "_comment": "Default CLI-first profile (0 MCP tools / 0 KB schema overhead). Run scripts/*.py, hyperframes CLI, and ffmpeg-skill CLI directly.",
+  "mcpServers": {}
+}

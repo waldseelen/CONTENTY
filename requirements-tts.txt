@@ -1,0 +1,15 @@
+# TTS backends for `scripts/tts_local.py`. Install only the one your channel lock names in `tts.backend`.
+# Verify with: python scripts/doctor.py --channel channels/<id>/channel.json
+
+# kokoro (Apache-2.0, CPU-friendly, English voices; no Turkish voice upstream)
+kokoro>=0.9.0
+soundfile>=0.12.0
+
+# piper: external CLI kept out of process (GPL-3.0). `pip install piper-tts` in a separate venv, then set PIPER_BIN.
+#   Check each voice's license: `tr_TR-dfki-medium` is CC BY-NC-SA 4.0 (non-commercial).
+
+# chatterbox: upstream marked the project retired and unmaintained. Supported only through an already running
+#   local HTTP server (CHATTERBOX_URL); do not build new channels on it.
+
+# edge (online, unofficial endpoint): draft use only, requires `--allow-unofficial-online`.
+# edge-tts>=7.0.0

@@ -1,0 +1,21 @@
+# Secrets & OAuth tokens (asla git'e ekleme!)
+.secrets/
+*client_secret*.json
+*token*.json
+.youtube_uploader_channels_cache
+.env
+
+# Binaries & temp
+bin/
+_incoming/
+*.zip
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Job workspaces (raw footage, renders, receipts) never enter Git
+studio/
+jobs/

@@ -1,0 +1,67 @@
+{
+  "_note": "Technical preset for 9:16 vertical short-form (YouTube Shorts, Instagram Reels, TikTok). Style tokens come from the channel lock (`studio/<id>/channel.json` -> `visual_brand`).",
+  "id": "vertical-9x16",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16"
+  },
+  "render": {
+    "draft": {
+      "vcodec": "libx264",
+      "crf": 22,
+      "preset": "veryfast",
+      "acodec": "aac",
+      "ab": "160k"
+    },
+    "master": {
+      "vcodec": "libx264",
+      "crf": 18,
+      "preset": "slow",
+      "acodec": "aac",
+      "ab": "192k",
+      "pix_fmt": "yuv420p"
+    }
+  },
+  "audio": {
+    "target_loudness_lufs": -14.0,
+    "tolerance_lufs": 1.5,
+    "max_true_peak_dbtp": -1.0
+  },
+  "safe_zone_universal": {
+    "canvas": [
+      1080,
+      1920
+    ],
+    "safe_x": [
+      120,
+      780
+    ],
+    "safe_y": [
+      288,
+      1248
+    ],
+    "ass_margin_l": 120,
+    "ass_margin_r": 300,
+    "ass_margin_v": 680
+  },
+  "captions": {
+    "engine": "faster-whisper",
+    "model": "large-v3-turbo",
+    "lang": "tr",
+    "format": "ass",
+    "burn_in": true,
+    "karaoke": true,
+    "words_per_event": [
+      2,
+      4
+    ],
+    "max_chars_per_line": 24,
+    "max_lines": 2
+  },
+  "duration_target_s": [
+    25,
+    58
+  ]
+}

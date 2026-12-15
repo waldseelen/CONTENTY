@@ -1,0 +1,10 @@
+# Optional CV Subject-Tracking Dependencies for `scripts/reframe_vertical.py --mode track`
+# Install into an isolated venv only when active person/face tracking is needed:
+#   pip install -r requirements-reframe.txt
+# Core `blur_pad`, `letterbox`, `center_crop`, and `split_dual` modes require ZERO extra packages (FFmpeg only).
+
+ultralytics>=8.3.0
+mediapipe==0.10.14
+scenedetect>=0.6.4
+lap>=0.5.12
+opencv-python-headless>=4.9.0

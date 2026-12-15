@@ -1,0 +1,23 @@
+{
+  "_comment": "Scoped publishing profile (draft/private only). Enable only after qc_gate.py PASS + Director approval.",
+  "mcpServers": {
+    "youtube-uploader": {
+      "command": "<CONTENTY_BIN>/youtube-uploader-mcp",
+      "args": [
+        "-client_secret_file",
+        "<CONTENTY_SECRETS>/client_secret.json"
+      ]
+    },
+    "youtube-studio": {
+      "command": "youtube-studio-mcp",
+      "env": {
+        "YOUTUBE_MCP_CLIENT_SECRET": "<CONTENTY_SECRETS>/client_secret.json"
+      }
+    }
+  },
+  "_optional_adapters": {
+    "postiz_cli": "postiz posts:create -t draft (AGPL-3.0 external service/CLI)",
+    "x_mcp": "DataWhisker/x-mcp-server (MIT, dual OAuth 1.0a + OAuth 2.0 v2 media)",
+    "instagram_mcp": "mcpware/instagram-mcp (MIT, Meta Business + public HTTPS media URLs)"
+  }
+}
