@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from factory_flow import FLOWS, RUNNERS, Job, StageError, load_manifest, run_tool
 from studio import (StudioError, channel_lock, create_channel, create_studio, jobs_root, list_channels,
-                    profile_path, studio_root, wizard_channel, wizard_init)
+                    profile_path, slugify, studio_root, wizard_channel, wizard_init)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_CHANNEL_KEYS = ("channel_id", "lang", "video", "audio")
@@ -82,7 +82,7 @@ def cmd_new(args: argparse.Namespace) -> int:
     missing = [k for k in required if k not in channel]
     if missing or channel.get("channel_id") != args.channel:
         return _fail(args.json, "CHANNEL_LOCK_INVALID", f"{ch_path}: missing keys {missing} or channel_id != '{args.channel}'")
-    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", args.topic.strip()).strip("-").lower()[:32] or "job"
+    slug = slugify(args.topic, 32) or "job"
     job_id = args.job_id or f"{dt.date.today().isoformat()}-{args.channel}-{slug}"
     try:
         run_tool("init_project.py", job_id, "--channel", ch_path, "--base", jobs_root(), "--format", args.format, "--topic", args.topic)

@@ -18,6 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from studio import secret_path
+
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.force-ssl",
@@ -214,7 +217,8 @@ def main() -> int:
 
     ch_yt = ch_data.get("youtube") or {}
     notify_subs = bool(args.notify_subscribers or ch_yt.get("notify_subscribers", False))
-    token_path = args.token or Path(str(ch_yt.get("token_path") or ".secrets/youtube_token.json"))
+    token_path = secret_path(args.token or Path(str(ch_yt.get("token_path") or ".secrets/youtube_token.json")))
+    args.client_secrets = secret_path(args.client_secrets)
     try:
         body = build_request_body(args, ch_data)
     except ValueError as exc:

@@ -27,7 +27,8 @@ studio/
 ├── PROFILE.md            who you are, who you talk to, how you sound
 ├── <channel-1>/          channel.json (locked settings), CHANNEL.md, STRATEGY.md, assets/, scripts/
 ├── <channel-2>/
-└── jobs/<job_id>/        one folder per video
+├── jobs/<job_id>/        one folder per video
+└── .secrets/             YouTube client secret and tokens
 ```
 
 Three words explain the rest:
@@ -106,7 +107,7 @@ Fill in `00-source/strategy.json` in the job folder:
 | `thumbnail_text`, `thumbnail_concept` | One to four words on the image, and what the image shows |
 | `description_opening` | The first two lines of the description |
 
-The `strategy_ok` stage scores the title and the hook, rejects thin answers, and copies the chosen title and thumbnail text into the publish metadata.
+The `strategy_ok` stage scores the title and the hook, rejects thin answers, copies the chosen title, thumbnail text and description opening into the publish metadata, and seeds `00-source/outline.md`: a beat-by-beat outline to complete before you record or write narration.
 
 ### Step 2 — Content
 
@@ -174,7 +175,7 @@ After editing an input, rerun from the stage that reads it: `factory.py run <job
 | Use paid cloud generation (opt-in) | `plugins/contenty-cloud-gen/` |
 | Record or stream with OBS | `skills/channel-ops-and-obs/`, `scripts/obs_*.py` |
 
-Environment variables (all optional): `CONTENTY_STUDIO` (studio location), `STUDIO_JOBS` (jobs location only), `KOKORO_URL`, `CHATTERBOX_URL`, `PIPER_BIN`, `PIPER_VOICE_MODEL` (voice engines), `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `GEMINI_API_KEY` (stock footage, images), `PERPLEXITY_API_KEY`, `OPENROUTER_API_KEY` (fact check), `OBS_WEBSOCKET_URL`, `OBS_WEBSOCKET_PASSWORD` (OBS). Put them in `.env`, which is ignored by Git. YouTube tokens live in `.secrets/` at the repository root, also ignored.
+Environment variables (all optional): `CONTENTY_STUDIO` (studio location), `STUDIO_JOBS` (jobs location only), `KOKORO_URL`, `CHATTERBOX_URL`, `PIPER_BIN`, `PIPER_VOICE_MODEL` (voice engines), `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `GEMINI_API_KEY` (stock footage, images), `PERPLEXITY_API_KEY`, `OPENROUTER_API_KEY` (fact check), `OBS_WEBSOCKET_URL`, `OBS_WEBSOCKET_PASSWORD` (OBS). Put them in `.env`, which is ignored by Git. The YouTube OAuth client secret and per-channel tokens live in `studio/.secrets/`.
 
 ## 7. If you are an agent
 

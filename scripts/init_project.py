@@ -21,7 +21,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from factory_strategy import STRATEGY_TEMPLATE
-from studio import jobs_root
+from studio import jobs_root, slugify as _slug
 
 CREATIVE_DIRECTION_TEMPLATE = """# Creative Direction — {title}
 
@@ -58,7 +58,7 @@ SOURCE_BRIEF_TEMPLATE = """# Source Brief — {title}
 
 
 def slugify(name: str) -> str:
-    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", name.strip()).strip("-").lower()
+    slug = _slug(name, 80)
     if not slug:
         raise ValueError(f"Gecersiz proje adi: {name!r}")
     return slug

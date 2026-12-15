@@ -4,7 +4,8 @@
     studio/                 $CONTENTY_STUDIO, default <repo>/studio (ignored by Git)
     ├── PROFILE.md          who the creator is; read by agents before any creative work
     ├── <channel_id>/       channel.json (lock) + CHANNEL.md + assets/ + scripts/
-    └── jobs/<job_id>/      one video each ($STUDIO_JOBS overrides the location)
+    ├── jobs/<job_id>/      one video each ($STUDIO_JOBS overrides the location)
+    └── .secrets/           OAuth client secret and per-channel tokens
 
 This module is the single owner of those paths and of studio/channel creation.
 """
@@ -14,12 +15,14 @@ import json
 import os
 import re
 import shutil
+import unicodedata
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = REPO_ROOT / "templates" / "studio"
-RESERVED = ("jobs",)
+RESERVED = ("jobs", ".secrets")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
+_TRANSLIT = str.maketrans({"ı": "i", "İ": "I", "ş": "s", "Ş": "S", "ğ": "g", "Ğ": "G", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U", "ç": "c", "Ç": "C", "ß": "ss", "ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "ł": "l", "Ł": "L"})
 
 
 class StudioError(RuntimeError):
@@ -32,13 +35,28 @@ class StudioError(RuntimeError):
 
 
 def studio_root() -> Path:
+    """$CONTENTY_STUDIO, else the parent folder when it carries a `.contenty-studio` marker
+    (engine embedded in a studio repository, e.g. as a submodule), else <repo>/studio."""
     env = os.environ.get("CONTENTY_STUDIO")
-    return Path(env) if env else REPO_ROOT / "studio"
+    if env:
+        return Path(env)
+    return REPO_ROOT.parent if (REPO_ROOT.parent / ".contenty-studio").is_file() else REPO_ROOT / "studio"
 
 
 def jobs_root() -> Path:
     env = os.environ.get("STUDIO_JOBS")
     return Path(env) if env else studio_root() / "jobs"
+
+
+def secret_path(path: Path) -> Path:
+    """Relative secret paths (`.secrets/x_token.json`) resolve inside the studio, never inside the engine."""
+    return path if path.is_absolute() else studio_root() / path
+
+
+def slugify(text: str, limit: int = 40) -> str:
+    """ASCII slug that keeps Turkish and other accented letters readable instead of dropping them."""
+    folded = unicodedata.normalize("NFKD", text.strip().translate(_TRANSLIT)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-zA-Z0-9]+", "-", folded).strip("-").lower()[:limit].strip("-")
 
 
 def profile_path() -> Path:

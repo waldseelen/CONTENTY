@@ -194,7 +194,7 @@ def _extract_target_path(tool_input: object) -> str:
     return ""
 
 
-_CHANNEL_JSON_RE = re.compile(r"(?:^|/)channel\.json$", re.IGNORECASE)
+_CHANNEL_JSON_RE = re.compile(r"(?:^|/)(?:channel\.json|channels/[^/]+\.json)$", re.IGNORECASE)  # second form: older flat layout
 _SHELL_WRITE_RE = re.compile(r"(>|>>|open\(|write_text|write_bytes|Set-Content|Out-File|Add-Content|sed\s+-i|tee\s|\brm\b|\bdel\b|\bmv\b|\bcp\b|Move-Item|Copy-Item)", re.IGNORECASE)
 
 
@@ -224,7 +224,7 @@ def cmd_hook_check() -> int:
                 return _block_channel(target)
         elif tool_name in ("Bash", "run_command") and isinstance(tool_input, dict):
             cmd = str(tool_input.get("command") or tool_input.get("CommandLine") or "").replace("\\", "/")
-            if re.search(r"(?:^|[/\s\"'])channel\.json\b", cmd, re.IGNORECASE) and _SHELL_WRITE_RE.search(cmd):
+            if re.search(r"(?:^|[/\s\"'])channel\.json\b|channels/[^/\s]+\.json", cmd, re.IGNORECASE) and _SHELL_WRITE_RE.search(cmd):
                 return _block_channel(cmd[:120])
         return 0
     except Exception as exc:

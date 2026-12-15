@@ -13,7 +13,7 @@ Chrome üzerinden parça parça video yükleme devrini tamamen kapatmak için Go
    - Scopes kısmına `youtube.upload` ve `youtube.force-ssl` ekle.
 4. **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
    - Application type: **Desktop app** seç.
-   - İndirilen JSON dosyasını `.secrets/client_secret.json` olarak kaydet (**asla Git'e ekleme**).
+   - İndirilen JSON dosyasını `studio/.secrets/client_secret.json` olarak kaydet (**asla Git'e ekleme**).
 
 ---
 
@@ -24,7 +24,7 @@ Her kanalın kendi izole token dosyası vardır (`studio/<kanal>/channel.json` i
    ```powershell
    python scripts\yt_upload.py --video studio\jobs\<id>\05-exports\final.mp4 --title "Test Baslik" --channel studio\<kanal>\channel.json --dry-run --json
    ```
-2. İlk gerçek `private` taslak yüklemede tarayıcı tek seferlik Google giriş/izin penceresi açar; onay verdikten sonra `.secrets\<kanal>_token.json` kaydedilir:
+2. İlk gerçek `private` taslak yüklemede tarayıcı tek seferlik Google giriş/izin penceresi açar; onay verdikten sonra `studio\.secrets\<kanal>_token.json` kaydedilir:
    ```powershell
    python scripts\yt_upload.py --video studio\jobs\<id>\05-exports\final.mp4 --title "Video Basligi" --channel studio\<kanal>\channel.json --publish-at "2026-12-14T18:15:00Z" --json
    ```

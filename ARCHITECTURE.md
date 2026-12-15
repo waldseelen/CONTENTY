@@ -27,7 +27,8 @@ CONTENTY/
 │   │   ├── CHANNEL.md           editorial rules: format, tone, limits
 │   │   ├── STRATEGY.md          promise, audience, pillars, packaging rules
 │   │   └── assets/, scripts/    channel-only material
-│   └── jobs/<job_id>/           one video per folder ($STUDIO_JOBS overrides the location)
+│   ├── jobs/<job_id>/           one video per folder ($STUDIO_JOBS overrides the location)
+│   └── .secrets/                OAuth client secret and per-channel tokens
 ├── templates/
 │   ├── carousel/                slide, card and thumbnail HTML + base.css (rendered by render_carousel.mjs)
 │   ├── brand-kit/               thumbnail, banner, profile HTML (rendered by render_brand_kit.mjs)

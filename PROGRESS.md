@@ -32,9 +32,18 @@ Sole owner of dates, gate results, and session history.
 - `skills-library/`: 27 third-party skills from skills.sh sources across ten topics, each with its upstream license and source commit; 3 listed by install command only (no license upstream).
 - Repository history restarted from a single commit.
 
+### Follow-up, same day
+
+- Secrets resolve inside the studio (`studio/.secrets/`); `yt_upload.py --dry-run` accepted a channel lock with a relative `token_path`.
+- Job ids transliterate Turkish and other accented letters instead of dropping them.
+- `strategy_ok` also fills the empty description section and seeds `00-source/outline.md`; re-run on a real studio job: PASS.
+- `studio.py` treats the engine's parent as the studio when it holds a `.contenty-studio` marker (engine used as a submodule). Not exercised by a test.
+- Lock hook accepts the older flat `channels/<id>.json` layout as protected too.
+- `npm run check`: PASS (40 Python + 2 MJS, 16 JSON). `npm run smoke`: PASS, 17/17.
+
 ## Open
 
-1. Secrets still resolve from `.secrets/` at the repository root, not from the studio.
+1. A hook that scores in the WEAK band (35-59) still passes; decide after real jobs whether to raise the bar.
 2. Strategy thresholds (title 60, hook 35) are first guesses; tune after real jobs.
 3. No stage yet produces the thumbnail image or checks the description body; `strategy_ok` covers their text only.
 4. Recorded flow needs a smoke-test path.

@@ -29,7 +29,7 @@ studio/jobs/<job_id>/
 
 ## 3. Operator inputs
 
-- `00-source/strategy.json` (both formats). String fields with minimum lengths: `viewer`, `viewer_problem`, `promise`, `why_watch_now`, `hook`, `thumbnail_concept`, `payoff` (15–20 chars), `description_opening` (40). `title_candidates`: at least 3 distinct strings; `title`: exactly one of them; `thumbnail_text`: 1–4 words. Thresholds: title lint score >= 60, hook verdict >= 35 (`factory_strategy.py`). On pass the title and thumbnail text are written to `07-publish/youtube/metadata.md`.
+- `00-source/strategy.json` (both formats). String fields with minimum lengths: `viewer`, `viewer_problem`, `promise`, `why_watch_now`, `hook`, `thumbnail_concept`, `payoff` (15–20 chars), `description_opening` (40). `title_candidates`: at least 3 distinct strings; `title`: exactly one of them; `thumbnail_text`: 1–4 words. Thresholds: title lint score >= 60, hook verdict >= 35 (`factory_strategy.py`). On pass the title, thumbnail text and (when the section is empty) the description opening are written to `07-publish/youtube/metadata.md`, and `00-source/outline.md` is seeded if absent.
 
 - `06-metadata/narration.json`: `{"segments": [{"id"?: str, "text": str}]}` or a list of the same.
 - `03-graphics/slides.json`: `{"slides": [{"headline", "body", "bullets"[], "callout", "alt"}]}`. Slide N belongs to segment N; counts must match.
@@ -77,7 +77,10 @@ studio/jobs/<job_id>/
 │   ├── channel.json           section 5
 │   ├── CHANNEL.md, STRATEGY.md
 │   └── assets/, scripts/
-└── jobs/
+├── jobs/
+└── .secrets/                  client_secret.json, <channel_id>_token.json (relative secret paths resolve here)
 ```
+
+Studio location, in order: `$CONTENTY_STUDIO`; the engine's parent folder when it contains a `.contenty-studio` marker file (engine embedded in a studio repository); `<repo>/studio`.
 
 A folder is a channel when it contains `channel.json`. `factory.py init` refuses to overwrite an existing `PROFILE.md`; `channel-add` refuses an existing lock. A `faceless` channel needs a `tts` block; a channel without one opens `recorded` jobs only.

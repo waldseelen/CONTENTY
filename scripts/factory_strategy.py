@@ -73,13 +73,14 @@ def check_strategy(job_dir: Path, lang: str, run_tool: Callable[..., str]) -> di
         weakest = min(hook_report["properties"], key=hook_report["properties"].get)
         raise _fail("HOOK_WEAK", f"Hook scores {hook_report['verdict']} (< {MIN_HOOK_VERDICT}); weakest property: {weakest}.")
 
-    _write_packaging(job_dir / "07-publish" / "youtube" / "metadata.md", title, thumb)
+    _write_packaging(job_dir / "07-publish" / "youtube" / "metadata.md", title, thumb, str(data["description_opening"]).strip())
+    _write_outline(job_dir / "00-source" / "outline.md", data)
     return {"title": title, "title_score": title_report["score"], "hook_verdict": hook_report["verdict"],
             "hook_band": hook_report.get("band"), "title_candidates": len(set(candidates))}
 
 
-def _write_packaging(metadata: Path, title: str, thumb: str) -> None:
-    """Put the chosen title and thumbnail text on their lines in metadata.md (replacing whatever was there)."""
+def _write_packaging(metadata: Path, title: str, thumb: str, opening: str) -> None:
+    """Put the chosen title, thumbnail text and description opening into metadata.md."""
     if not metadata.is_file():
         return
     lines = metadata.read_text(encoding="utf-8").splitlines()
@@ -88,4 +89,26 @@ def _write_packaging(metadata: Path, title: str, thumb: str) -> None:
             lines[i] = f"- **Title:** {title}"
         elif line.startswith("- **Thumbnail Text:**"):
             lines[i] = f"- **Thumbnail Text:** {thumb}"
+    heads = [i for i, line in enumerate(lines) if line.startswith("## Description")]
+    if heads:
+        start = heads[0] + 1
+        end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+        if not any(line.strip() and not line.lstrip().startswith("<!--") for line in lines[start:end]):
+            lines[start:end] = ["", opening, ""]  # only fills an empty section; never overwrites a written description
     metadata.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_outline(outline: Path, data: dict) -> None:
+    """Seed a shooting / writing outline from the strategy. Never overwrites an existing one."""
+    if outline.exists():
+        return
+    outline.write_text(
+        f"# Outline\n\nWrite this before recording or writing narration. One beat = one idea.\n\n"
+        f"- **Viewer:** {data['viewer']}\n- **Promise:** {data['promise']}\n\n"
+        f"| # | Beat | What is said or shown | On screen |\n| :--- | :--- | :--- | :--- |\n"
+        f"| 1 | Hook (first 10 s) | {data['hook']} | |\n"
+        f"| 2 | Why it matters | {data['viewer_problem']} | |\n"
+        f"| 3 | Point 1 | | |\n| 4 | Point 2 | | |\n| 5 | Point 3 | | |\n"
+        f"| 6 | Payoff | {data['payoff']} | |\n| 7 | Close (no filler outro) | | |\n",
+        encoding="utf-8",
+    )
