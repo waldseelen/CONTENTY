@@ -20,11 +20,13 @@ from pathlib import Path
 STAGES = (
     "draft",
     "strategy_ok",
+    "live_ready",
     "data_ok",
     "audio_ok",
     "sample_ok",
     "rendered",
     "qc_passed",
+    "targets_ok",
     "uploaded_private",
     "done",
 )

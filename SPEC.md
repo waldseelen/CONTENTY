@@ -20,12 +20,9 @@ studio/jobs/<job_id>/
 
 ## 2. Formats and stage flows
 
-| Format | Flow |
-| :--- | :--- |
-| `faceless` | `strategy_ok → data_ok → audio_ok → sample_ok → rendered → qc_passed → uploaded_private` |
-| `recorded` | `strategy_ok → data_ok → rendered → qc_passed → uploaded_private` |
+Stage order per format (`faceless`, `recorded`, `live`) is owned by `templates/factory/flows.json` (section 9).
 
-`factory.py run <job>` stops at `qc_passed` unless `--stop-at` names a later stage. `archive` sets `current_stage` to `done`.
+`factory.py run <job>` stops at `targets_ok` unless `--stop-at` names another stage of the job's flow. `archive` sets `current_stage` to `done`.
 
 ## 3. Operator inputs
 
@@ -84,3 +81,79 @@ studio/jobs/<job_id>/
 Studio location, in order: `$CONTENTY_STUDIO`; the engine's parent folder when it contains a `.contenty-studio` marker file (engine embedded in a studio repository); `<repo>/studio`.
 
 A folder is a channel when it contains `channel.json`. `factory.py init` refuses to overwrite an existing `PROFILE.md`; `channel-add` refuses an existing lock. A `faceless` channel needs a `tts` block; a channel without one opens `recorded` jobs only.
+
+## 9. Sources, targets and flows
+
+A job is one **source** and one or more **targets**.
+
+- **Source** is `state.json` `format`: `faceless`, `recorded` or `live`. Stage order per source lives in `templates/factory/flows.json` (the single owner; `factory_flow.py` loads it, the viewer labels stages from it).
+- **Target** is `<platform>:<format>`, a key of `templates/factory/platforms.json` (aspect, size, `max_seconds`, `title_max`, `caption_max`, `safe_zone`, `upload`). Formats: `long`, `short`, `clip` (keeps the source shape), `live`.
+
+`state.json` carries two more fields, written by `factory.py new`:
+
+| Field | Meaning | When absent (jobs opened before this contract) |
+| :--- | :--- | :--- |
+| `targets` | Ordered list of target ids. The first is the **master**: the video the main flow renders. | `["youtube:long"]` |
+| `flow` | Ordered stage names for this job, copied from `flows.json` at creation. | `flows.json` `sources[format].stages` |
+
+Rules:
+
+- `factory.py new --target <id>` is repeatable; the default is `youtube:long`. An unknown id fails with `TARGET_UNKNOWN`.
+- The master target's orientation must match the channel lock's `video` size, else `TARGET_ASPECT_MISMATCH`. A master of format `clip` is refused.
+- A `live` source requires the master `youtube:live`, and `youtube:live` is valid only for a `live` source.
+- Extra targets (every target after the first) must have format `short` or `clip`. They are produced from clips.
+
+### 9.1 Clips: `00-source/clips.json`
+
+Required as soon as a job has an extra target. Written by the operator or agent after the master is rendered.
+
+```json
+{ "clips": [ { "id": "c1", "start": 61.2, "end": 118.0, "targets": ["youtube:short", "x:clip"],
+               "title": "...", "caption": "...", "why": "one sentence: why this moment stands alone" } ] }
+```
+
+- `id`: `^[a-z0-9][a-z0-9-]{0,23}$`, unique. `start` < `end`, seconds in the master video.
+- `targets`: subset of the job's extra targets. Every extra target needs at least one clip (`CLIPS_MISSING`).
+- `end - start` must not exceed the target's `max_seconds` (`CLIP_TOO_LONG`). `title` and `caption` must fit `title_max` / `caption_max` when those are set (`CLIP_TEXT_TOO_LONG`). `caption` and `why` are required, `title` only when the target has a `title_max`.
+- A clip is cut once per target. A target with `aspect: source` keeps the master's shape; a `9:16` target is reframed. Cutting and reframing are separate steps.
+
+### 9.2 Stage `targets_ok` and `07-publish/artifacts.json`
+
+`targets_ok` follows `qc_passed` in every flow. It renders each clip for each of its targets into `07-publish/<platform>/<clip_id>-<format>.mp4`, checks duration and frame size against the target, and writes the artifact list. The list is the stage's hashed artifact and the only file a viewer needs to find every deliverable.
+
+```json
+{ "schema_version": "1.0.0", "job_id": "...", "generated_at": "ISO-8601",
+  "artifacts": [
+    { "id": "master-video", "role": "master", "target": "youtube:long", "kind": "video",
+      "path": "07-publish/youtube/<file>.mp4", "sha256": "...", "bytes": 0,
+      "width": 1920, "height": 1080, "duration_s": 0.0 },
+    { "id": "master-thumbnail", "role": "master", "target": "youtube:long", "kind": "image",
+      "path": "07-publish/youtube/thumbnail.png", "sha256": "...", "bytes": 0, "width": 1280, "height": 720 },
+    { "id": "master-metadata", "role": "master", "target": "youtube:long", "kind": "text",
+      "path": "07-publish/youtube/metadata.md", "sha256": "...", "bytes": 0 },
+    { "id": "c1-youtube-short", "role": "clip", "target": "youtube:short", "kind": "video",
+      "path": "07-publish/youtube/c1-short.mp4", "sha256": "...", "bytes": 0,
+      "width": 1080, "height": 1920, "duration_s": 0.0,
+      "clip_id": "c1", "start": 61.2, "end": 118.0, "title": "...", "caption": "...", "why": "..." } ] }
+```
+
+`path` is relative to the job folder with forward slashes. `kind` is `video`, `image` or `text`. A job with only a master target still gets the list (master entries only).
+
+### 9.3 Approval and upload safety
+
+- `factory.py approve` requires `current_stage` `targets_ok` and stores the SHA-256 of `artifacts.json` in `publish-manifest.json` as `qc_summary.approved_artifacts_sha256`.
+- `uploaded_private` refuses with `APPROVAL_STALE` when the current `artifacts.json` hash differs from the approved one: any change after approval needs a new approval.
+- When the Google API packages or the OAuth files are missing the stage refuses with `UPLOAD_NOT_CONFIGURED` before anything is written or sent.
+- Before calling the uploader the stage writes `05-exports/upload_attempt.json`. If that file exists and `05-exports/upload.json` does not, the stage refuses with `UPLOAD_OUTCOME_UNKNOWN`: a previous attempt may have reached YouTube. The human checks YouTube Studio and deletes the attempt file to retry. The engine never retries on its own.
+- Only the master of a `faceless` or `recorded` job is uploaded, always private. Every other target is a pack for manual upload.
+
+Error codes of this section: `TARGET_UNKNOWN`, `TARGET_ASPECT_MISMATCH`, `TARGET_MASTER_INVALID` (a clip or a live mismatch as master), `TARGET_EXTRA_INVALID`, `CLIPS_MISSING`, `CLIPS_INVALID`, `CLIP_ID_INVALID`, `CLIP_RANGE_INVALID`, `CLIP_TARGET_INVALID`, `CLIP_TOO_LONG`, `CLIP_TEXT_TOO_LONG`, `CLIP_OUT_OF_RANGE` (ends after the master), `TARGET_SIZE_MISMATCH` (rendered frame differs from the target), `MASTER_MISSING`, `MASTER_ARTIFACT_MISSING`, `NOT_READY_FOR_APPROVAL`, `APPROVAL_STALE`, `UPLOAD_NOT_CONFIGURED`, `UPLOAD_OUTCOME_UNKNOWN`.
+
+### 9.4 Live source
+
+Flow: `strategy_ok → live_ready → data_ok → rendered → qc_passed → targets_ok`. `live_ready` writes `07-publish/youtube/live-pack.md` (title, description opening, thumbnail text from `strategy.json`) and renders `07-publish/youtube/thumbnail.png` on a plain background unless one exists; the pack file is its artifact. The creator then streams. The recording goes into `01-raw/` and the rest runs like a `recorded` job. There is no upload stage: the stream is already on the platform.
+
+## 10. Viewer (`web/`)
+
+A read-only Next.js app. It has no database and no write path: every screen is rendered from the files named in sections 1, 8 and 9 plus `templates/factory/flows.json` and `platforms.json`. It never runs engine commands, never approves, never uploads. It serves on `127.0.0.1` only. Studio location: `$CONTENTY_STUDIO`, else `<repo>/studio`. Text files of a job (`.md`, `.json`, `.txt`, subtitles; up to 512 KB) open in the Files tab as a rendered preview or as raw text; Markdown notes in `00-source/` are linked from the job overview. Media is streamed by one route that resolves paths inside the studio root only (no `..`, no absolute paths, no NUL) and honours `Range` requests.
+

@@ -19,6 +19,17 @@ python scripts/factory.py new --channel <id> --topic "<topic>" [--format faceles
 
 A channel is a folder: `studio/<id>/channel.json` (machine lock, never edit without the operator's `LOCK`), `CHANNEL.md` (voice, limits, format rules) and `STRATEGY.md` (promise, audience, pillars, packaging rules).
 
+## 1a. Source and targets (before `new`)
+
+Ask two things, in this order, and offer the choices from `templates/factory/platforms.json`:
+
+1. **Where will this go?** One or more of YouTube, Instagram, TikTok, X.
+2. **In what shape?** Long horizontal video, vertical short, a clip that keeps the source shape, or a livestream.
+
+Turn the answers into `--target <platform>:<format>` flags; the first is the master. The source decides `--format`: an idea with a synthetic voice is `faceless`, the creator's own footage is `recorded`, a stream is `live`. A short cut from an existing video does not have to become vertical: use a `clip` target to keep its shape.
+
+After the master passes `qc_passed`, propose clips for the extra targets: read the transcript, pick moments that stand alone, write `00-source/clips.json` with a one-sentence `why` for each, and show them to the human before running `targets_ok`.
+
 ## 1b. Strategy comes first (every job)
 
 Write `00-source/strategy.json` before any content. Load `youtube-growth` while doing it.
@@ -46,7 +57,7 @@ Slides and narration are 1:1 by contract: slide N is held for the measured durat
 ## 3. Run the gates
 
 ```bash
-python scripts/factory.py run <job_id>                      # runs every pending stage up to qc_passed, records a receipt per stage
+python scripts/factory.py run <job_id>                      # runs every pending stage up to targets_ok, records a receipt per stage
 python scripts/factory.py run <job_id> --from audio_ok      # redo from a stage after editing its inputs
 python scripts/factory.py check <job_id>                    # re-verify receipt hashes
 ```
@@ -59,6 +70,8 @@ python scripts/factory.py check <job_id>                    # re-verify receipt 
 | `sample_ok` *(faceless)* | `render_carousel.mjs --canary 2` | 0 overflow/font errors on the two longest slides |
 | `rendered` | faceless: `render_carousel.mjs` + `assemble.py`; recorded: `remove-silence.py` + `finalize.py` | `05-exports/final.mp4` exists |
 | `qc_passed` | `qc_gate.py`, `render_brand_kit.mjs` (thumbnail), `build_publish_pack.py`, `social_qc.py` | `publish-manifest.json` → `all_gates_passed: true` |
+| `live_ready` *(live)* | `factory_targets.py` | `07-publish/youtube/live-pack.md` and `thumbnail.png` exist |
+| `targets_ok` | `cut_segment.py`, `reframe_vertical.py`, `finalize.py`, `qc_gate.py` per clip and target (needs `00-source/clips.json` when the job has extra targets) | every clip fits its platform; `07-publish/artifacts.json` written |
 | `uploaded_private` | `publish_adapter.py` → `yt_upload.py` | private draft uploaded |
 
 On a failure the command prints the failing stage and the tool's own error. Fix the input, rerun `factory.py run`. If the same gate fails twice, stop and report.

@@ -152,7 +152,7 @@ def _render_publish_plan(project: str, direction: str, status: str, artifacts: d
 
 def _build_artifacts(pub_dir: Path) -> dict:
     yt_dir = pub_dir / "youtube"
-    yt_videos = sorted(yt_dir.glob("*.mp4"))
+    yt_videos = sorted(yt_dir.glob("*.mp4"), key=lambda p: p.name != "final.mp4")  # master first: clip outputs share this folder
     yt_srts = sorted(yt_dir.glob("*.srt"))
     yt_thumbs = sorted(list(yt_dir.glob("*.jpg")) + list(yt_dir.glob("*.png")))
     chapters_p = yt_dir / "chapters.txt"

@@ -48,6 +48,8 @@ The factory writes no creative content by itself. You or your agent write the st
 | Faceless video (slides + synthetic voice + optional music) | `faceless` job | Working end to end |
 | Video from your own recording (talking head, screen, stream, podcast) | `recorded` job | Working end to end |
 | Vertical 9:16 Short cut from a finished job | `factory.py short` | Working |
+| Platform outputs (Shorts, X clips, ...) from clips you pick | `factory.py new --target ...` + `00-source/clips.json`, stage `targets_ok` | Working; `reframe_vertical.py --mode blur_pad` needs only FFmpeg |
+| Livestream pack (title, description, thumbnail) | `factory.py new --format live --target youtube:live`, stage `live_ready` | Working |
 | Title, thumbnail text and concept, description opening | `strategy_ok` stage | Working; checked by local linters |
 | Captions, chapter validation | `finalize.py --ass`, `caption_and_chapters.py` | Working; transcription needs `faster-whisper` |
 | Thumbnail | `render_brand_kit.mjs` | Made at `qc_passed` from the approved thumbnail text over a frame of the video; `03-graphics/thumbnail-bg.*` replaces the frame, an existing `thumbnail.png` is kept |
@@ -122,12 +124,33 @@ Finish `07-publish/youtube/metadata.md` (description, chapters).
 ### Step 3 — Run, watch, approve
 
 ```bash
-python scripts/factory.py run <job_id>                              # every check up to qc_passed
-# watch studio/jobs/<job_id>/05-exports/final.mp4
+python scripts/factory.py run <job_id>                              # every check up to targets_ok
+# watch studio/jobs/<job_id>/05-exports/final.mp4 and the clips listed in 07-publish/artifacts.json
 python scripts/factory.py approve <job_id>                          # your sign-off
 python scripts/factory.py run <job_id> --stop-at uploaded_private   # private draft on YouTube
 python scripts/factory.py archive <job_id>                          # delete intermediates
 ```
+
+### See it in the browser
+
+```bash
+npm run web:install     # once
+npm run web             # builds, then serves http://127.0.0.1:4310
+```
+
+The viewer is read-only. It shows the studio, every job with its stages, strategy, outputs per platform, checks and files (Markdown and JSON open as a preview or raw, so research notes in `00-source/` can be read in place), the platform table, and a command builder for new jobs. It never runs, approves or uploads anything; those stay in the terminal or with your agent. It reads `$CONTENTY_STUDIO` or `studio/`.
+
+### Targets, clips and live
+
+```bash
+python scripts/factory.py new --channel <id> --topic "..." --target youtube:long --target youtube:short --target x:clip
+# after qc_passed, write 00-source/clips.json (SPEC 9.1: id, start, end, targets, title, caption, why), then:
+python scripts/factory.py run <job_id>                              # targets_ok cuts each clip per target
+python scripts/factory.py new --channel <id> --topic "..." --format live --target youtube:live
+python scripts/factory.py run <job_id> --stop-at live_ready         # pack + thumbnail; stream, put the recording in 01-raw/, rerun
+```
+
+Targets are listed in `templates/factory/platforms.json`; the first `--target` is the master (default `youtube:long`). `approve` works only at `targets_ok`.
 
 ### Extras
 
@@ -154,6 +177,12 @@ python scripts/factory.py check <job_id>                            # are the re
 | `[QC FAIL]` followed by `FAIL: [...]` lines | The final video is outside the channel's format or loudness limits | Fix the input, rerun `--from rendered`; never replace `final.mp4` by hand |
 | `[CHECK FAIL] ... rendered=FAIL` | An output was changed after its receipt | Rerun `--from rendered` |
 | `[NOT_APPROVED]` | Upload attempted before `approve` | Watch the video, then `factory.py approve` |
+| `[CLIPS_MISSING]`, `[CLIP_TOO_LONG]`, `[CLIP_TEXT_TOO_LONG]` | `clips.json` absent, a target has no clip, or a clip breaks the platform limit | Fix `00-source/clips.json`, rerun |
+| `[NOT_READY_FOR_APPROVAL]` | `approve` before `targets_ok` | `factory.py run <job_id>` first |
+| `[APPROVAL_STALE]` | `07-publish/artifacts.json` changed after approval | Rerun `targets_ok`, watch again, approve again |
+| `[UPLOAD_NOT_CONFIGURED]` | Google API packages or OAuth files are missing | Follow `docs/OAUTH_KURULUM.md`; nothing was sent |
+| `[TARGET_UNKNOWN]`, `[TARGET_ASPECT_MISMATCH]`, `[TARGET_MASTER_INVALID]`, `[TARGET_EXTRA_INVALID]` | A `--target` is not in `platforms.json`, does not fit the channel's frame, or cannot be used in that position | Pick targets from `templates/factory/platforms.json`; the first is the master |
+| `[UPLOAD_OUTCOME_UNKNOWN]` | An earlier upload attempt left no result | Check YouTube Studio; delete `05-exports/upload_attempt.json` only if nothing was uploaded |
 | `BLOCKED [CHANNEL_LOCK_PROTECTED]` | An agent tried to edit a channel lock | Intended. Edit it yourself or say `LOCK <channel> <change>` |
 
 After editing an input, rerun from the stage that reads it: `factory.py run <job_id> --from <stage>`. More causes are in [`MEMORY.md`](./MEMORY.md).
@@ -172,7 +201,7 @@ After editing an input, rerun from the stage that reads it: `factory.py run <job
 | Set up YouTube upload | [`docs/OAUTH_KURULUM.md`](./docs/OAUTH_KURULUM.md), [`YOUTUBE_API_GUIDE.md`](./YOUTUBE_API_GUIDE.md), [`docs/PUBLISHING_ADAPTERS.md`](./docs/PUBLISHING_ADAPTERS.md) |
 | Plan growth, packaging, or a competitor remake | `docs/playbooks/` |
 | Change slide or thumbnail design | `templates/carousel/`, `templates/brand-kit/` |
-| Read third-party skills on editing, FFmpeg, captions, motion, thumbnails, growth, scripts, social, repurposing, audio | [`skills-library/README.md`](./skills-library/README.md) (reference only) |
+| Read third-party skills on editing, FFmpeg, captions, motion, thumbnails, growth, scripts, social, repurposing, audio | [`skills/_library/README.md`](./skills/_library/README.md) (reference only) |
 | Use paid cloud generation (opt-in) | `plugins/contenty-cloud-gen/` |
 | Record or stream with OBS | `skills/channel-ops-and-obs/`, `scripts/obs_*.py` |
 

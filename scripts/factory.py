@@ -23,11 +23,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from factory_flow import FLOWS, RUNNERS, Job, StageError, load_manifest, run_tool
+import factory_targets
+from factory_flow import APPROVED_KEY, FLOWS, RUNNERS as FLOW_RUNNERS, Job, StageError, load_manifest, run_tool
+from stage_gate import sha256_file
 from studio import (StudioError, channel_lock, create_channel, create_studio, jobs_root, list_channels,
                     profile_path, slugify, studio_root, wizard_channel, wizard_init)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+RUNNERS = {**FLOW_RUNNERS, **factory_targets.RUNNERS}
 REQUIRED_CHANNEL_KEYS = ("channel_id", "lang", "video", "audio")
 ARCHIVE_DIRS = ("02-cut", "03-graphics/frames", "03-graphics/canary", "04-audio/tts-raw")
 
@@ -61,11 +64,12 @@ def load_job(job_id: str) -> tuple[Job, dict]:
     fmt = str(state.get("format") or "faceless")
     if fmt not in FLOWS:
         raise StageError("UNKNOWN_FORMAT", f"state.json format '{fmt}' is not one of {sorted(FLOWS)}")
-    return Job(job_dir, ch_path, json.loads(ch_path.read_text(encoding="utf-8-sig")), fmt), state
+    channel = json.loads(ch_path.read_text(encoding="utf-8-sig"))
+    return Job(job_dir, ch_path, channel, fmt, factory_targets.resolve_targets(state), factory_targets.resolve_flow(state)), state
 
 
 def _next_stage(state: dict) -> str | None:
-    flow = FLOWS.get(str(state.get("format") or "faceless"), ())
+    flow = factory_targets.resolve_flow(state)
     cur = state.get("current_stage")
     if cur == "done":
         return None
@@ -82,11 +86,16 @@ def cmd_new(args: argparse.Namespace) -> int:
     missing = [k for k in required if k not in channel]
     if missing or channel.get("channel_id") != args.channel:
         return _fail(args.json, "CHANNEL_LOCK_INVALID", f"{ch_path}: missing keys {missing} or channel_id != '{args.channel}'")
+    try:
+        targets = factory_targets.validate_targets(args.target or list(factory_targets.DEFAULT_TARGETS), args.format, channel)
+    except StageError as exc:
+        return _fail(args.json, exc.code, exc.message)
     slug = slugify(args.topic, 32) or "job"
     job_id = args.job_id or f"{dt.date.today().isoformat()}-{args.channel}-{slug}"
     try:
         run_tool("init_project.py", job_id, "--channel", ch_path, "--base", jobs_root(), "--format", args.format, "--topic", args.topic)
         job_dir = jobs_root() / job_id
+        _save_state(job_dir, {**_load_state(job_dir), "targets": list(targets), "flow": list(FLOWS[args.format])})
         run_tool("build_publish_pack.py", job_dir)  # creates the metadata starters the data_ok gate asks for
     except StageError as exc:
         return _fail(args.json, exc.code, exc.message)
@@ -142,13 +151,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         job, state = load_job(args.job_id)
     except StageError as exc:
         return _fail(args.json, exc.code, exc.message)
-    flow = FLOWS[job.fmt]
+    flow = job.flow
     for name in (args.stop_at, args.from_stage):
         if name and name not in flow:
-            return _fail(args.json, "STAGE_NOT_IN_FLOW", f"'{name}' is not a stage of the {job.fmt} flow {flow}")
+            return _fail(args.json, "STAGE_NOT_IN_FLOW", f"'{name}' is not a stage of the {job.fmt} flow {list(flow)}")
     cur = state.get("current_stage")
     start = flow.index(args.from_stage) if args.from_stage else (flow.index(cur) + 1 if cur in flow else 0)
-    stop = flow.index(args.stop_at or "qc_passed")
+    stop = flow.index(args.stop_at or "targets_ok")
     passed: list[str] = []
     for stage in flow[start: stop + 1]:
         try:
@@ -199,6 +208,13 @@ def cmd_approve(args: argparse.Namespace) -> int:
     manifest = load_manifest(job_dir)
     if manifest["qc_summary"].get("all_gates_passed") is not True:
         return _fail(args.json, "GATES_NOT_PASSED", "Cannot approve: qc_summary.all_gates_passed is not true.", 1)
+    try:
+        state = _load_state(job_dir)
+        if state.get("current_stage") != "targets_ok":
+            return _fail(args.json, "NOT_READY_FOR_APPROVAL", f"Job is at '{state.get('current_stage')}'; run it through targets_ok first.", 1)
+    except FileNotFoundError:
+        return _fail(args.json, "JOB_NOT_FOUND", f"No job state at {job_dir}")
+    manifest["qc_summary"][APPROVED_KEY] = sha256_file(job_dir / "07-publish" / "artifacts.json")
     manifest["qc_summary"]["director_approved"] = True
     manifest["status"] = "approved"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -281,17 +297,18 @@ def main() -> int:
     p_ch.add_argument("--id", default=None)
     p_ch.add_argument("--name", default=None)
     p_ch.add_argument("--language", default=None)
-    p_ch.add_argument("--format", choices=sorted(FLOWS), default=None)
+    p_ch.add_argument("--format", choices=["faceless", "recorded"], default=None)
     p_ch.add_argument("--tts-backend", choices=["kokoro", "piper", "chatterbox", "edge"], default=None)
     p_ch.add_argument("--voice", default=None)
     p_new = add("new", cmd_new, with_job=False)
     p_new.add_argument("--channel", required=True, help="Channel folder name inside the studio")
     p_new.add_argument("--topic", required=True)
     p_new.add_argument("--format", choices=sorted(FLOWS), default="faceless")
+    p_new.add_argument("--target", action="append", default=None, help="<platform>:<format>, repeatable (default: youtube:long); first is the master")
     p_new.add_argument("--job-id", default=None)
     add("status", cmd_status, with_job=False)
     p_run = add("run", cmd_run)
-    p_run.add_argument("--stop-at", default=None, help="Last stage to run (default: qc_passed; uploads need uploaded_private)")
+    p_run.add_argument("--stop-at", default=None, help="Last stage to run (default: targets_ok; uploads need uploaded_private)")
     p_run.add_argument("--from", dest="from_stage", default=None, help="Redo from this stage (after editing inputs)")
     add("check", cmd_check)
     add("approve", cmd_approve)

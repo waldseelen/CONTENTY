@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-IGNORE_DIRS = {".git", "node_modules", ".venv", "jobs", "__pycache__", "skills-library", "studio"}
+IGNORE_DIRS = {".git", "node_modules", ".venv", "jobs", "__pycache__", "_library", "studio", "temp", ".next"}
 WIKILINK_RE = re.compile(r"\[\[[^\]]+\]\]")
 PERSONAL_PATH_RE = re.compile(r"Users[/\\]HP|/home/hp", re.IGNORECASE)
 

@@ -1,0 +1,47 @@
+/* Job page: stage list, media, fields, outputs, file tree. */
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--space-5); }
+.stage { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.stage-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); color: var(--text-subtle); font-size: var(--text-micro); }
+.stage-passed .stage-mark { color: var(--success); border-color: var(--success); }
+.stage-current .stage-mark { color: var(--canvas); background: var(--accent); border-color: var(--accent); }
+.stage-failed .stage-mark { color: var(--danger); border-color: var(--danger); }
+.stage-body { display: flex; flex-direction: column; min-width: 0; }
+.stage-label { font-weight: 500; }
+.stage-pending .stage-label { color: var(--text-muted); }
+.stage-what { color: var(--text-subtle); font-size: var(--text-caption); }
+.stage-state { display: flex; flex-direction: column; align-items: flex-end; font-size: var(--text-caption); color: var(--text-muted); white-space: nowrap; }
+.stage-current .stage-state > span:first-child { color: var(--accent-hover); }
+
+.media-pair { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.figure { display: flex; flex-direction: column; gap: var(--space-2); flex: 2 1 360px; min-width: 0; }
+.figure-thumb { flex: 1 1 240px; }
+.player, .preview { display: block; width: 100%; max-height: 420px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-control); object-fit: contain; }
+
+.fields { display: flex; flex-direction: column; }
+.field { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.field dt { color: var(--text-subtle); font-size: var(--text-micro); letter-spacing: 0.1em; text-transform: uppercase; padding-top: 2px; }
+.field dd { overflow-wrap: anywhere; }
+.fields-inline { flex-direction: row; flex-wrap: wrap; gap: 0 var(--space-6); }
+.fields-inline .field { grid-template-columns: auto; gap: var(--space-1); border-bottom: 0; }
+.plain { display: flex; flex-direction: column; gap: var(--space-1); }
+.chosen { font-weight: 500; }
+@media (max-width: 760px) { .field { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } }
+
+.outputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-5) var(--space-5); }
+.output { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.output-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.output-id { font-weight: 500; overflow-wrap: anywhere; }
+.report { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+
+.files, .tree { display: flex; flex-direction: column; gap: var(--space-1); }
+.files li, .tree-file { display: flex; gap: var(--space-4); align-items: baseline; justify-content: space-between; min-width: 0; }
+.tree .tree { padding-left: var(--space-4); border-left: 1px solid var(--border); margin: var(--space-1) 0 var(--space-1) var(--space-1); }
+.tree-dir { color: var(--text-muted); }
+.tree-file { max-width: 560px; }
+
+/* Files tab: tree beside a reader */
+.files-split { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.reader-pane { min-width: 0; }
+.reader-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.tree-file a[aria-current="true"] { color: var(--accent); }
+@media (max-width: 900px) { .files-split { grid-template-columns: minmax(0, 1fr); } }

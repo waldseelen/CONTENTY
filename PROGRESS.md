@@ -19,9 +19,15 @@ Sole owner of dates, gate results, and session history.
 - Interactive prompts of `factory.py init` / `channel-add` (the smoke test passes flags).
 - The onboarding skill as a conversation: written, not yet run with a real user.
 - HyperFrames motion path, `meditation_loop.py`, `factory.py short --ass`: not run.
-- `skills-library/`: pattern-scanned, not read line by line.
+- `skills/_library/`: pattern-scanned, not read line by line.
 - Pre-existing `# type: ignore` comments on optional imports (`audio_verify.py`, `reframe_vertical.py`, `tts_local.py`, `yt_upload.py`): reported, not changed.
 - Skills not yet audited command by command: `channel-ops-and-obs`, `youtube-growth`, `thumbnail-factory`, `content-repurpose`, `carousel-and-cards`, `video-motoru`, `gsap-motion`, `sunum-sitesi`, `ajanla-video-kurgu`.
+
+## Session 2026-12-15 — skill library moved under skills/
+
+- `skills-library/` moved to `skills/_library/` (234 files, contents unchanged except two relative links in its `README.md`). Paths updated in `check_repo.py`, `ARCHITECTURE.md`, `CLAUDE.md`, `README.md`, `START.md`.
+- Evidence: `npm run check` PASS (40 Python + 3 MJS scripts, 0 wikilinks, 0 personal paths, 16 JSON files); `npm run smoke` SMOKE PASS, exit 0.
+- Gap: `install_plugin.py antigravity` links all of `skills/`, so it would now include `_library`. Left unchanged at the operator's request; not run.
 
 ## Session 2026-12-15 — engine / studio split
 
@@ -48,9 +54,30 @@ Sole owner of dates, gate results, and session history.
 - `npm run check`: PASS (40 Python + 3 MJS, 16 JSON). `npm run smoke`: PASS, 17/17.
 - Not verified: thumbnail upload to YouTube (`yt_upload.py --thumbnail` exists, never run against the API); thumbnail for a `recorded` job.
 
+## Session 2026-12-15 — sources, targets, viewer
+
+- Contract: `SPEC.md` 9 (source + targets, `clips.json`, `targets_ok`, `artifacts.json`, approval tied to the artifact list, upload safety, live source) and 10 (viewer). Stage order moved to `templates/factory/flows.json`; platform limits to `templates/factory/platforms.json`.
+- Engine: `factory_targets.py`; `factory.py new --target`, `--format live`; default `run` stops at `targets_ok`; `approve` requires `targets_ok`.
+- Viewer: `web/` (Next.js, read-only, 127.0.0.1:4310, preset `flat-dense`).
+- `npm run check`: PASS (41 Python + 3 MJS, 18 JSON). `npm run smoke`: PASS, 30 steps, including three targets from one job (`x:clip` stays horizontal, `youtube:short` is vertical), `CLIPS_MISSING`, approval refused before `targets_ok`, `APPROVAL_STALE`, `UPLOAD_OUTCOME_UNKNOWN`, and a live job to `live_ready`.
+- Viewer: `tsc --noEmit` and `next build` clean. Against a kept smoke studio every screen returned 200 with no console error; the studio, job overview and outputs (light) screenshots were looked at. In a headless browser the master video played (1.46 s after 1.5 s) and a seek to 5 s landed. A command emitted by the `/new` builder (three targets) and a live one were run against the smoke studio and opened jobs. Against the real studio the job, strategy and builder pages were looked at with a job that has no `targets` or `flow`. Media route traversal and `.secrets` refusals: agent-run curl checks, not repeated by hand.
+- Viewer file reader: a Markdown file opened in preview and raw, a JSON file in preview, and a `../` path was refused with `PATH_INVALID` (headless browser against the real studio, no console error). Notes in `00-source/` are linked from the overview.
+- Work queue written to `docs/ROADMAP.md`.
+- A job opened before this contract (no `targets`, no `flow`) still passes `status` and `check` with its `state.json` byte-identical.
+
+Not verified in this session:
+
+- `reframe_vertical.py --mode track` (face tracking); only `blur_pad` ran.
+- A `recorded` or `live` job past `live_ready` with a real recording; clips cut from a recorded master.
+- Platform limits marked `confidence: low` in `platforms.json` (Instagram, X): public sources disagree.
+- Viewer: keyboard focus order, reduced motion, 390 px width and React Strict Mode were not checked by hand; `$STUDIO_JOBS` relocation is not supported by the viewer.
+- `UPLOAD_NOT_CONFIGURED` path has no test.
+
 ## Open
 
 1. The hook scorer rewards a sentence only when it shows all five properties at once; ten Turkish test hooks all landed in its WEAK band, good and bad alike. The gate therefore rejects only below 40 and reports the weakest property. Revisit the verdict formula.
 2. Strategy thresholds (title 60, hook 40) are first guesses; tune after real jobs.
 3. The description body below the opening is not checked. The automatic thumbnail is text over a video frame: a usable default, not a designed image.
 4. Recorded flow needs a smoke-test path.
+5. Clip selection is manual (`clips.json` written by the agent or human); no scored proposal step yet.
+6. Only YouTube has an uploader; every other target is a pack for manual upload.

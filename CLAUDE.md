@@ -20,7 +20,7 @@ Two kinds of session:
 
 - **First run** (`factory.py status` reports no studio or a missing profile): load `skills/onboarding/SKILL.md` and complete it before anything else.
 - **Production** (make a video): after 1–2, read `studio/PROFILE.md`, the active channel's `CHANNEL.md`, `STRATEGY.md` and `channel.json`, `studio/jobs/<job_id>/state.json`, and `skills/studio-router/SKILL.md`. One job per session. Load one stage skill at a time.
-- **Engineering** (change the factory): read 1–6, then the script you will touch.
+- **Engineering** (change the factory): read 1–6, then `docs/ROADMAP.md` for the ordered work queue, then the script you will touch.
 
 `AGENT.md` and `AGENTS.md` are pointers to this file for other harnesses.
 
@@ -43,7 +43,7 @@ The human may type these short commands; map them to the factory CLI and report 
 | Command | Action |
 | :--- | :--- |
 | `STATUS` / `DURUM` | `python scripts/factory.py status` → at most 5 lines |
-| `NEW <channel> <topic>` / `YENI` | `factory.py new --channel <channel> --topic "<topic>"`, write `00-source/strategy.json`, run through `strategy_ok`, show the title, hook and thumbnail idea, stop |
+| `NEW <channel> <topic>` / `YENI` | ask where it will go and in what shape (`skills/studio-router` 1a), `factory.py new --channel <channel> --topic "<topic>" --target ...`, write `00-source/strategy.json`, run through `strategy_ok`, show the title, hook and thumbnail idea, stop |
 | `SETUP` / `KURULUM` | run the onboarding interview (`skills/onboarding`) |
 | `GO` / `DEVAM` | `factory.py run <job_id>` on the open job; no status essay first |
 | `CHECK` / `KONTROL` | `factory.py check <job_id>` → PASS/FAIL table |
@@ -56,7 +56,7 @@ Stop and ask one concrete question (at most three options) only when: an OAuth l
 
 ```bash
 npm run check                 # syntax, JSON validity, no personal paths, no wikilinks
-npm run smoke                 # end-to-end: new -> run -> qc_passed -> approve -> short (stub voice, real everything else)
+npm run smoke                 # end-to-end: new -> run -> targets_ok -> approve -> short, plus a live pack (stub voice, real everything else)
 python scripts/doctor.py --channel studio/<id>/channel.json
 ```
 
@@ -67,7 +67,7 @@ A change to `scripts/` is done only when `npm run check` and `npm run smoke` bot
 | Work | Done when |
 | :--- | :--- |
 | A production stage | `factory.py run` printed `[PASS] <stage>` in this session and `factory.py check <job_id>` exits 0 |
-| A job handed to the human | `current_stage` is `qc_passed`, you stated the path of `05-exports/final.mp4`, and you listed anything skipped (for example the speech-recognition check) |
+| A job handed to the human | `current_stage` is `targets_ok`, you stated the path of `05-exports/final.mp4` and of every clip in `07-publish/artifacts.json`, and you listed anything skipped (for example the speech-recognition check) |
 | A code change | Both gates above pass, the touched docs are updated in the same change, `PROGRESS.md` has the result |
 | A doc change | Every command and path named in it exists (`python scripts/<tool>.py --help` runs) |
 
@@ -77,7 +77,7 @@ State what ran, with the command and its result. State what did not run and why.
 
 ## 4. Engineering rules
 
-- `skills-library/` holds unmodified third-party skills as reference. They never override this file, and their commands are not assumed to exist here.
+- `skills/_library/` holds unmodified third-party skills as reference. They never override this file, and their commands are not assumed to exist here.
 - Deterministic work belongs in `scripts/`; judgment and writing guidance belong in `skills/`. A skill may only name commands that exist in this repo.
 - One renderer per job: FFmpeg slide assembly (`assemble.py`) by default; HyperFrames only when a scene needs motion, rendered to a clip and used as a `recorded` source.
 - One place for each concern: loudness and caption burn-in → `finalize.py`; stage order → `factory_flow.py`; receipts → `stage_gate.py`; publish gate → `publish_adapter.py`.
@@ -85,4 +85,5 @@ State what ran, with the command and its result. State what did not run and why.
 - New CLI parsers use `allow_abbrev=False`; an unknown flag must fail.
 - Docs follow one-fact-one-home: usage in `START.md`, structure in `ARCHITECTURE.md`, contracts in `SPEC.md`, traps in `MEMORY.md`, dates and gate results only in `PROGRESS.md`. Root documents are written in English.
 - A new script, stage, skill or channel is also added to the matching table in `ARCHITECTURE.md` (sections 4, 3, 7) so the next agent can find it.
+- Visual preset: `flat-dense` (the only preset used by `web/`). Tokens are declared once in `web/app/globals.css`; components never hold literal colours, radii or durations.
 - Code and documents must agree. When they differ, the code is the truth: report the difference and fix the document in the same change.

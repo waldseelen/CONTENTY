@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0.0",
+  "checked": "2026-12-15",
+  "about": "One row per platform x format the factory can prepare. `aspect: source` keeps the shape of the video the clip is cut from. `upload: api` means the factory uploads a private draft; `pack` means it prepares files and text for a manual upload. `confidence: low` marks limits that public sources disagree on: verify in the platform's help centre before relying on them. `safe_zone` values are fractions of the frame that platform chrome covers; `measured: false` means an estimate.",
+  "formats": {
+    "long": "Full-length horizontal video",
+    "short": "Vertical short-form video",
+    "clip": "Short cut that keeps the source shape",
+    "live": "Livestream: packaging before, clips after"
+  },
+  "targets": {
+    "youtube:long": {
+      "platform": "youtube",
+      "format": "long",
+      "label": "YouTube video",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "max_seconds": null,
+      "title_max": 100,
+      "caption_max": 5000,
+      "safe_zone": null,
+      "upload": "api",
+      "confidence": "high",
+      "note": "Title 100 and description 5000 characters."
+    },
+    "youtube:short": {
+      "platform": "youtube",
+      "format": "short",
+      "label": "YouTube Shorts",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "max_seconds": 180,
+      "title_max": 100,
+      "caption_max": 5000,
+      "safe_zone": {
+        "top": 0.12,
+        "bottom": 0.22,
+        "left": 0.05,
+        "right": 0.14,
+        "measured": false
+      },
+      "upload": "pack",
+      "confidence": "high",
+      "note": "Shorts run up to 3 minutes."
+    },
+    "youtube:live": {
+      "platform": "youtube",
+      "format": "live",
+      "label": "YouTube livestream",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "max_seconds": null,
+      "title_max": 100,
+      "caption_max": 5000,
+      "safe_zone": null,
+      "upload": "pack",
+      "confidence": "high",
+      "note": "The stream itself is run by the creator; the factory prepares title, description and thumbnail."
+    },
+    "instagram:short": {
+      "platform": "instagram",
+      "format": "short",
+      "label": "Instagram Reels",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "max_seconds": 180,
+      "title_max": null,
+      "caption_max": 2200,
+      "safe_zone": {
+        "top": 0.12,
+        "bottom": 0.22,
+        "left": 0.05,
+        "right": 0.14,
+        "measured": false
+      },
+      "upload": "pack",
+      "confidence": "low",
+      "note": "Sources give 90 s, 3 min and 15 min for Reels; 180 s is used as the safe cap."
+    },
+    "instagram:clip": {
+      "platform": "instagram",
+      "format": "clip",
+      "label": "Instagram feed video",
+      "aspect": "source",
+      "width": null,
+      "height": null,
+      "max_seconds": 60,
+      "title_max": null,
+      "caption_max": 2200,
+      "safe_zone": null,
+      "upload": "pack",
+      "confidence": "low",
+      "note": "Feed video that keeps the source shape."
+    },
+    "tiktok:short": {
+      "platform": "tiktok",
+      "format": "short",
+      "label": "TikTok",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "max_seconds": 600,
+      "title_max": null,
+      "caption_max": 2200,
+      "safe_zone": {
+        "top": 0.12,
+        "bottom": 0.22,
+        "left": 0.05,
+        "right": 0.14,
+        "measured": false
+      },
+      "upload": "pack",
+      "confidence": "medium",
+      "note": "In-app limit 10 minutes; web upload allows more."
+    },
+    "x:clip": {
+      "platform": "x",
+      "format": "clip",
+      "label": "X video",
+      "aspect": "source",
+      "width": null,
+      "height": null,
+      "max_seconds": 140,
+      "title_max": null,
+      "caption_max": 280,
+      "safe_zone": null,
+      "upload": "pack",
+      "confidence": "low",
+      "note": "Free accounts: about 2 min 20 s and 280 characters; Premium limits are higher."
+    },
+    "x:short": {
+      "platform": "x",
+      "format": "short",
+      "label": "X vertical video",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "max_seconds": 140,
+      "title_max": null,
+      "caption_max": 280,
+      "safe_zone": {
+        "top": 0.12,
+        "bottom": 0.22,
+        "left": 0.05,
+        "right": 0.14,
+        "measured": false
+      },
+      "upload": "pack",
+      "confidence": "low",
+      "note": "Same limits as x:clip, vertical frame."
+    }
+  }
+}

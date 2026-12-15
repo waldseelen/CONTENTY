@@ -17,7 +17,7 @@ A video factory that runs on your own machine: slides, voice, captions, Shorts a
 [![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-111318.svg?style=flat-square)](#requirements)
 [![Local first](https://img.shields.io/badge/Runs-on%20your%20machine-FF4D2E.svg?style=flat-square)](./ARCHITECTURE.md)
 
-[Start here](./START.md) · [How it works](./ARCHITECTURE.md) · [For agents](./CLAUDE.md) · [Skills library](./skills-library/README.md)
+[Start here](./START.md) · [How it works](./ARCHITECTURE.md) · [For agents](./CLAUDE.md) · [Skills library](./skills/_library/README.md)
 
 </div>
 
@@ -36,7 +36,8 @@ python scripts/factory.py run <job_id>
 [PASS] sample_ok
 [PASS] rendered
 [PASS] qc_passed
-[RUN OK] <job_id>: now at qc_passed (next: uploaded_private)
+[PASS] targets_ok
+[RUN OK] <job_id>: now at targets_ok (next: uploaded_private)
 ```
 
 That is a mastered `final.mp4` with every check recorded. Upload is a separate step that refuses to run until you approve the video, and it only ever creates a **private** draft.
@@ -109,11 +110,13 @@ python scripts/factory.py new --channel <id> --topic "Stream recap" --format rec
 3. **Run.**
 
 ```bash
-python scripts/factory.py run <job_id>                              # every check up to qc_passed
+python scripts/factory.py run <job_id>                              # every check up to targets_ok
 python scripts/factory.py approve <job_id>                          # after you watched final.mp4
 python scripts/factory.py run <job_id> --stop-at uploaded_private   # private draft on YouTube
 python scripts/factory.py short <job_id> --start 61.2 --end 118.0   # 9:16 clip
 ```
+
+To look at your jobs, outputs and checks in a browser, run `npm run web:install` once and then `npm run web`: a read-only viewer opens on `http://127.0.0.1:4310`.
 
 The full walkthrough, with every file format and a failure table, is in [`START.md`](./START.md).
 

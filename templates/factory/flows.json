@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "about": "Single source of stage order. `factory_flow.py` loads it; the viewer reads it to label stages. `sources` are the values of `state.json` `format`.",
+  "sources": {
+    "faceless": {
+      "label": "Idea to narrated slides",
+      "stages": [
+        "strategy_ok",
+        "data_ok",
+        "audio_ok",
+        "sample_ok",
+        "rendered",
+        "qc_passed",
+        "targets_ok",
+        "uploaded_private"
+      ]
+    },
+    "recorded": {
+      "label": "Your own recording",
+      "stages": [
+        "strategy_ok",
+        "data_ok",
+        "rendered",
+        "qc_passed",
+        "targets_ok",
+        "uploaded_private"
+      ]
+    },
+    "live": {
+      "label": "Livestream",
+      "stages": [
+        "strategy_ok",
+        "live_ready",
+        "data_ok",
+        "rendered",
+        "qc_passed",
+        "targets_ok"
+      ]
+    }
+  },
+  "stages": {
+    "strategy_ok": {
+      "label": "Strategy",
+      "what": "Viewer, promise, hook, title candidates and thumbnail idea are written and scored."
+    },
+    "live_ready": {
+      "label": "Stream pack",
+      "what": "Title, description and thumbnail for the stream are ready. Go live, then put the recording in 01-raw/."
+    },
+    "data_ok": {
+      "label": "Inputs",
+      "what": "The narration and slides, or the one source video, are in place."
+    },
+    "audio_ok": {
+      "label": "Voice",
+      "what": "Narration is synthesised, normalised and verified."
+    },
+    "sample_ok": {
+      "label": "Sample",
+      "what": "Two sample slides render without overflow."
+    },
+    "rendered": {
+      "label": "Render",
+      "what": "The master video is assembled and mastered."
+    },
+    "qc_passed": {
+      "label": "Quality",
+      "what": "Format, loudness and publish pack checks pass; the thumbnail is made."
+    },
+    "targets_ok": {
+      "label": "Outputs",
+      "what": "Every extra platform output is cut, shaped and checked against its limits; the artifact list is written."
+    },
+    "uploaded_private": {
+      "label": "Private draft",
+      "what": "After human approval the master is uploaded to YouTube as a private draft."
+    }
+  }
+}

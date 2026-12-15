@@ -20,6 +20,8 @@ CONTENTY/
 ├── AGENT.md  AGENTS.md          pointers to CLAUDE.md for other agent harnesses
 ├── scripts/                     the engine: deterministic tools (section 4)
 ├── skills/                      agent guidance, one folder per topic (section 7)
+│   └── _library/                third-party skills from skills.sh, reference only (not loaded by default)
+├── web/                         read-only Next.js viewer over the studio files (SPEC 10); no database, no write path
 ├── studio/                      PERSONAL, ignored by Git, relocatable with $CONTENTY_STUDIO
 │   ├── PROFILE.md               the creator: background, audience, voice, limits
 │   ├── <channel_id>/            one brand per folder
@@ -40,7 +42,6 @@ CONTENTY/
 ├── plugins/
 │   ├── contenty-studio/         harness packaging: plugin manifest, optional MCP profiles
 │   └── contenty-cloud-gen/      opt-in paid cloud generation skills and their notes
-├── skills-library/              third-party skills from skills.sh, reference only (not loaded by default)
 ├── references/                  catalogs of external tools and candidates not adopted
 ├── tests/smoke.py               end-to-end test
 └── .claude/settings.json        hook that protects channel locks
@@ -58,22 +59,25 @@ flowchart LR
     S --> R[rendered]
     D -. recorded flow .-> R
     R --> Q[qc_passed]
-    Q --> AP{{"approve — human"}}
+    Q --> T["targets_ok<br/>clips.json → platform outputs → artifacts.json"]
+    T --> AP{{"approve — human"}}
     AP --> U[uploaded_private]
     U --> AR["archive — human"]
 ```
 
 | Stage | Flow | Work performed | Receipt artifact |
 | :--- | :--- | :--- | :--- |
-| `strategy_ok` | both | `00-source/strategy.json` complete; at least three title candidates and one chosen; `yt_title_lint.py` and `yt_hookscore.py` above threshold; title and thumbnail text written into `metadata.md` | `05-exports/strategy_ok.json` |
-| `data_ok` | both | Inputs exist and are well-formed; title present; slides and segments match 1:1; `fact_check.py` when `00-source/questions.json` exists | `05-exports/data_ok.json` |
+| `strategy_ok` | all | `00-source/strategy.json` complete; at least three title candidates and one chosen; `yt_title_lint.py` and `yt_hookscore.py` above threshold; title and thumbnail text written into `metadata.md` | `05-exports/strategy_ok.json` |
+| `live_ready` | live | Writes `07-publish/youtube/live-pack.md` (title, description opening, thumbnail text from `strategy.json`) and renders `thumbnail.png` on a plain background unless one exists | `07-publish/youtube/live-pack.md` |
+| `data_ok` | all | Inputs exist and are well-formed; title present; slides and segments match 1:1; `fact_check.py` when `00-source/questions.json` exists | `05-exports/data_ok.json` |
 | `audio_ok` | faceless | `tts_local.py` synthesizes each segment → `finalize.normalize` masters each one → `audio_verify.py` measures loudness (and word error rate when `faster-whisper` is installed) | `05-exports/audio_ok.json` |
 | `sample_ok` | faceless | `render_carousel.mjs --canary 2` renders two sample slides and fails on text overflow | `03-graphics/canary/render_report.json` |
-| `rendered` | both | faceless: full slide render + `assemble.py`. recorded: `remove-silence.py` (or the manual `02-cut/edit.mp4`) + `finalize.py` | `05-exports/final.mp4` |
-| `qc_passed` | both | `qc_gate.py` (format, loudness, true peak, dropouts) → thumbnail (`render_brand_kit.mjs`: approved thumbnail text over `03-graphics/thumbnail-bg.*` or a frame of the video; an existing `thumbnail.png` is kept) → `build_publish_pack.py` → `social_qc.py` → `build_publish_pack.py`; requires `all_gates_passed` | `05-exports/qc_video.json` |
-| `uploaded_private` | both | `stage_gate.py verify qc_passed`, requires `director_approved`, then `publish_adapter.py --adapter youtube --execute` | `05-exports/upload.json` |
+| `rendered` | all | faceless: full slide render + `assemble.py`. recorded and live: `remove-silence.py` (or the manual `02-cut/edit.mp4`) + `finalize.py` | `05-exports/final.mp4` |
+| `qc_passed` | all | `qc_gate.py` (format, loudness, true peak, dropouts) → thumbnail (`render_brand_kit.mjs`: approved thumbnail text over `03-graphics/thumbnail-bg.*` or a frame of the video; an existing `thumbnail.png` is kept) → `build_publish_pack.py` → `social_qc.py` → `build_publish_pack.py`; requires `all_gates_passed` | `05-exports/qc_video.json` |
+| `targets_ok` | all | Each clip in `00-source/clips.json` is cut (`cut_segment.py`), reframed when a `9:16` target needs it (`reframe_vertical.py --mode blur_pad`), mastered (`finalize.py`), checked (`qc_gate.py`, duration and frame size) into `07-publish/<platform>/<clip_id>-<format>.mp4`; `07-publish/artifacts.json` lists master and clips (SPEC 9) | `07-publish/artifacts.json` |
+| `uploaded_private` | faceless, recorded | `stage_gate.py verify qc_passed`, requires `director_approved` and an unchanged `artifacts.json` (`APPROVAL_STALE`), refuses after an unconfirmed attempt (`UPLOAD_OUTCOME_UNKNOWN`), then `publish_adapter.py --adapter youtube --execute` | `05-exports/upload.json` |
 
-`factory.py run` walks the list for the job's format, calls the runner, and on success calls `stage_gate.py record`, which writes `receipts/<stage>.json` and updates `state.json`. `factory.py check` recomputes every hash. Default stop is `qc_passed`; anything beyond needs `--stop-at`.
+`factory.py run` walks the list for the job's format, calls the runner, and on success calls `stage_gate.py record`, which writes `receipts/<stage>.json` and updates `state.json`. `factory.py check` recomputes every hash. Each job carries its own `flow` and `targets` in `state.json` (older jobs fall back to the defaults). Default stop is `targets_ok`; `uploaded_private` needs `--stop-at`.
 
 ### State lives in three files
 
@@ -96,7 +100,8 @@ All Python scripts accept `--help`. Most accept `--json`. Exit codes: `0` pass, 
 | `factory.py` | Operator CLI: `init`, `channel-add`, `new`, `status`, `run`, `check`, `approve`, `short`, `archive` |
 | `studio.py` | Single owner of studio paths; creates the studio and channels from `templates/studio/` |
 | `factory_strategy.py` | The `strategy_ok` gate: field checks, title and hook scoring, packaging hand-off |
-| `factory_flow.py` | Stage order per format and one runner function per stage |
+| `factory_flow.py` | Stage order per format (loaded from `templates/factory/flows.json`) and the runner for each stage up to `qc_passed`, plus `uploaded_private` |
+| `factory_targets.py` | Targets (`platforms.json`), `clips.json` parsing, and the `targets_ok` and `live_ready` runners |
 | `stage_gate.py` | Writes and verifies receipts; `hook-check` guards channel locks |
 | `init_project.py` | Creates the job folder skeleton and `state.json` |
 
@@ -161,7 +166,8 @@ All Python scripts accept `--help`. Most accept `--json`. Exit codes: `0` pass, 
 | :--- | :--- |
 | Where personal data lives | `studio.py` |
 | Strategy thresholds | `factory_strategy.py` |
-| Stage order and what each stage runs | `factory_flow.py` |
+| Stage order | `templates/factory/flows.json` (loaded by `factory_flow.py`) |
+| What each stage runs | `factory_flow.py`, `factory_targets.py` |
 | Receipts, hash verification, lock guard | `stage_gate.py` |
 | Loudness target and mastering, caption burn-in | `finalize.py` |
 | QC thresholds and profiles | `qc_checks.py` |
@@ -215,7 +221,7 @@ None is required to produce and quality-check a video.
 | To add | Do |
 | :--- | :--- |
 | A channel | `factory.py channel-add` (or the onboarding skill); never by copying files into tracked folders |
-| A stage | Add a runner in `factory_flow.py`, add its name to `stage_gate.STAGES` and to the flow list, extend `tests/smoke.py` |
+| A stage | Add a runner in `factory_flow.py` or `factory_targets.py`, add its name to `stage_gate.STAGES` and to `flows.json`, extend `tests/smoke.py` |
 | A tool | New script in `scripts/` with `--help`, `--json`, coded errors, `allow_abbrev=False`; list it in section 4 |
 | A slide format | New HTML in `templates/carousel/` and an entry in the format table of `render_carousel.mjs` |
 | A skill | New `skills/<name>/SKILL.md` that names only commands existing in this repo; add a row in section 7 and in `studio-router` |

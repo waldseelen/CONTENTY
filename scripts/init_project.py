@@ -117,7 +117,7 @@ def main() -> int:
     parser.add_argument("name", help="Proje adi / slug (orn. yapay-zeka-bolum-01)")
     parser.add_argument(
         "--format",
-        choices=["faceless", "recorded", "youtube", "shorts", "podcast", "stream", "cope", "carousel", "thread"],
+        choices=["faceless", "recorded", "youtube", "shorts", "podcast", "stream", "live", "cope", "carousel", "thread"],
         default="faceless",
         help="Uretim formati",
     )

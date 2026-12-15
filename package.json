@@ -5,7 +5,9 @@
   "description": "CONTENTY personal multi-channel video and content factory",
   "scripts": {
     "check": "node -e \"const {execFileSync}=require('child_process');const path=require('path');const cands=[process.env.PYTHON,'python','python3','py',process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs','Python','Python312','python.exe')].filter(Boolean);for(const c of cands){try{execFileSync(c,['--version'],{stdio:'ignore'})}catch{continue}try{execFileSync(c,['scripts/check_repo.py'],{stdio:'inherit'});process.exit(0)}catch(e){process.exit(typeof e.status==='number'?e.status:1)}}console.error('Python interpreter not found');process.exit(1)\"",
-    "smoke": "node -e \"const {execFileSync}=require('child_process');const path=require('path');const cands=[process.env.PYTHON,'python','python3','py',process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs','Python','Python312','python.exe')].filter(Boolean);for(const c of cands){try{execFileSync(c,['--version'],{stdio:'ignore'})}catch{continue}try{execFileSync(c,['tests/smoke.py'],{stdio:'inherit'});process.exit(0)}catch(e){process.exit(typeof e.status==='number'?e.status:1)}}console.error('Python interpreter not found');process.exit(1)\""
+    "smoke": "node -e \"const {execFileSync}=require('child_process');const path=require('path');const cands=[process.env.PYTHON,'python','python3','py',process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs','Python','Python312','python.exe')].filter(Boolean);for(const c of cands){try{execFileSync(c,['--version'],{stdio:'ignore'})}catch{continue}try{execFileSync(c,['tests/smoke.py'],{stdio:'inherit'});process.exit(0)}catch(e){process.exit(typeof e.status==='number'?e.status:1)}}console.error('Python interpreter not found');process.exit(1)\"",
+    "web": "npm --prefix web run build && npm --prefix web run start",
+    "web:install": "npm --prefix web install"
   },
   "dependencies": {
     "gsap": "^3.15.1",

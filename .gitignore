@@ -19,3 +19,8 @@ Thumbs.db
 # Job workspaces (raw footage, renders, receipts) never enter Git
 studio/
 jobs/
+
+# Viewer build output and scratch clones
+.next/
+temp/
+*.tsbuildinfo

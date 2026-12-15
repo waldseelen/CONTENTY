@@ -8,6 +8,7 @@ as passed by accident.
 """
 from __future__ import annotations
 
+import datetime as dt
 import importlib.util
 import json
 import os
@@ -23,11 +24,15 @@ sys.path.insert(0, str(SCRIPTS))
 from finalize import normalize, resolve_target
 from factory_strategy import check_strategy, make_thumbnail
 from qc_checks import QCError, require_bin
+from stage_gate import sha256_file
+from studio import secret_path
 
+FACTORY_TEMPLATES = SCRIPTS.parent / "templates" / "factory"
 FLOWS: dict[str, tuple[str, ...]] = {
-    "faceless": ("strategy_ok", "data_ok", "audio_ok", "sample_ok", "rendered", "qc_passed", "uploaded_private"),
-    "recorded": ("strategy_ok", "data_ok", "rendered", "qc_passed", "uploaded_private"),
+    source: tuple(spec["stages"])
+    for source, spec in json.loads((FACTORY_TEMPLATES / "flows.json").read_text(encoding="utf-8-sig"))["sources"].items()
 }
+APPROVED_KEY = "approved_artifacts_sha256"
 RAW_VIDEO_EXTS = (".mp4", ".mkv", ".mov", ".webm")
 TITLE_RE = re.compile(r"\*\*Title:\*\*[ \t]*([^\r\n]+)")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -48,6 +53,8 @@ class Job:
     channel_path: Path
     channel: dict
     fmt: str
+    targets: tuple[str, ...] = ("youtube:long",)
+    flow: tuple[str, ...] = ()
 
     @property
     def exports(self) -> Path:
@@ -113,7 +120,7 @@ def stage_strategy_ok(job: Job) -> tuple[Path, dict]:
 
 def stage_data_ok(job: Job) -> tuple[Path, dict]:
     metrics: dict = {"title": _require_title(job)}
-    if job.fmt == "recorded":
+    if job.fmt in ("recorded", "live"):
         metrics["source"] = _raw_video(job).name
     else:
         segs = _load_list(job.dir / "06-metadata" / "narration.json", ("segments",), "narration.json")
@@ -168,7 +175,7 @@ def stage_sample_ok(job: Job) -> tuple[Path, dict]:
 
 def stage_rendered(job: Job) -> tuple[Path, dict]:
     final = job.exports / "final.mp4"
-    if job.fmt == "recorded":
+    if job.fmt in ("recorded", "live"):
         edit = job.dir / "02-cut" / "edit.mp4"  # a hand-made cut replaces the automatic silence pass
         clean = job.dir / "02-cut" / "clean.mp4"
         if not edit.is_file():
@@ -207,10 +214,22 @@ def stage_qc_passed(job: Job) -> tuple[Path, dict]:
 
 def stage_uploaded_private(job: Job) -> tuple[Path, dict]:
     run_tool("stage_gate.py", "verify", "--job-dir", job.dir, "--stage", "qc_passed", "--channel", job.channel_path)
-    if load_manifest(job.dir)["qc_summary"].get("director_approved") is not True:
+    summary = load_manifest(job.dir)["qc_summary"]
+    if summary.get("director_approved") is not True:
         raise StageError("NOT_APPROVED", "Director approval missing. The human runs `factory.py approve <job>` after watching the video.")
+    artifacts = job.dir / "07-publish" / "artifacts.json"
+    if not artifacts.is_file() or sha256_file(artifacts) != summary.get(APPROVED_KEY):
+        raise StageError("APPROVAL_STALE", "07-publish/artifacts.json changed after approval (or was never approved). Re-run `targets_ok` and approve again.")
+    report, attempt = job.exports / "upload.json", job.exports / "upload_attempt.json"
+    if attempt.is_file() and not report.is_file():
+        raise StageError("UPLOAD_OUTCOME_UNKNOWN", "A previous upload attempt may have reached YouTube. Check YouTube Studio, then delete "
+                         f"{attempt} to retry. The factory never retries on its own.")
+    yt = job.channel.get("youtube") or {}
+    secrets = [secret_path(Path(str(yt.get("token_path") or ".secrets/youtube_token.json"))), secret_path(Path(".secrets/client_secret.json"))]
+    if importlib.util.find_spec("googleapiclient") is None or not any(p.is_file() for p in secrets):
+        raise StageError("UPLOAD_NOT_CONFIGURED", "YouTube upload is not set up (Google API packages or OAuth files missing). Follow docs/OAUTH_KURULUM.md; nothing was sent.")
+    _write_report(attempt, {"started_at": dt.datetime.now().astimezone().isoformat(timespec="seconds")})
     out = run_tool("publish_adapter.py", job.dir, "--adapter", "youtube", "--channel", job.channel_path, "--execute", "--json")
-    report = job.exports / "upload.json"
     report.write_text(out, encoding="utf-8")
     return report, {"privacy": "private"}
 
