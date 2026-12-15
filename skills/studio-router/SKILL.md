@@ -30,7 +30,9 @@ Write `00-source/strategy.json` before any content. Load `youtube-growth` while 
 - `thumbnail_text` (1-4 words, never repeating the title's words) and `thumbnail_concept` (what the image shows).
 - `description_opening`: the first two lines, carrying the promise.
 
-Show the human the chosen title, hook and thumbnail idea with the two alternatives you rejected and why. Then run the job; `strategy_ok` scores the title and hook. On `TITLE_WEAK` or `HOOK_WEAK`, rewrite the idea; do not tune words to please the scorer.
+Show the human the chosen title, hook and thumbnail idea with the two alternatives you rejected and why. Then run the job; `strategy_ok` scores the title and hook. On `TITLE_WEAK` or `HOOK_WEAK`, rewrite the idea; do not tune words to please the scorer. When `05-exports/strategy_ok.json` reports `hook_band: WEAK`, tell the human which property is weakest (`hook_weakest`) and offer two rewrites before production starts.
+
+The thumbnail image is made for you at `qc_passed` from `thumbnail_text` over a frame of the video. For a better one, put an image at `03-graphics/thumbnail-bg.png` before that stage, or place a finished `07-publish/youtube/thumbnail.png` (it is never overwritten).
 
 ## 2. What the operator (you) writes per job
 
@@ -51,12 +53,12 @@ python scripts/factory.py check <job_id>                    # re-verify receipt 
 
 | Stage | What runs | Passes when |
 | :--- | :--- | :--- |
-| `strategy_ok` | field checks, `yt_title_lint.py`, `yt_hookscore.py` | complete strategy, title >= 60, hook >= 35 |
+| `strategy_ok` | field checks, `yt_title_lint.py`, `yt_hookscore.py` | complete strategy, title >= 60, hook >= 40 |
 | `data_ok` | input contract, title present, `fact_check.py` if `questions.json` exists | slides == segments, title written |
 | `audio_ok` *(faceless)* | `tts_local.py` → per-segment loudness master → `audio_verify.py` | every segment inside the channel LUFS range |
 | `sample_ok` *(faceless)* | `render_carousel.mjs --canary 2` | 0 overflow/font errors on the two longest slides |
 | `rendered` | faceless: `render_carousel.mjs` + `assemble.py`; recorded: `remove-silence.py` + `finalize.py` | `05-exports/final.mp4` exists |
-| `qc_passed` | `qc_gate.py`, `build_publish_pack.py`, `social_qc.py` | `publish-manifest.json` → `all_gates_passed: true` |
+| `qc_passed` | `qc_gate.py`, `render_brand_kit.mjs` (thumbnail), `build_publish_pack.py`, `social_qc.py` | `publish-manifest.json` → `all_gates_passed: true` |
 | `uploaded_private` | `publish_adapter.py` → `yt_upload.py` | private draft uploaded |
 
 On a failure the command prints the failing stage and the tool's own error. Fix the input, rerun `factory.py run`. If the same gate fails twice, stop and report.

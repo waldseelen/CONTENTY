@@ -40,13 +40,15 @@ CONCRETE_EN = re.compile(r"\b(\d[\d,.]*\s?(%|k|m|x|s|h)?|\$\d|\d+\s?(second|minu
 CONCRETE_TR = re.compile(r"(?:(?<!\w)\d[\d,.]*\s?(?:%|k|m|x|sn|dk|saat|tl|₺|\$)?|(?<!\w)\d+\s?(?:saniye|dakika|saat|gün|hafta|ay|yıl|yılda|yilda)(?!\w))", re.I)
 
 YOU_EN = re.compile(r"\b(you|your|you're|youre|yourself)\b", re.I)
-YOU_TR = re.compile(r"(?<!\w)(sen|seni|sana|senin|siz|sizi|size|sizin|kendin|kendini)(?!\w)", re.I)
+# Turkish addresses the viewer through verb endings far more often than through the pronoun.
+YOU_TR = re.compile(r"(?<!\w)(?:sen|seni|sana|senin|sende|senden|siz|sizi|size|sizin|kendin|kendini|\w{3,}(?:yorsan|[ıiuü]rs[ae]n|[ae]rs[ae]n|m[ae]zs[ae]n|d[ıiuü]ysan|d[ıiuü]ysen|s[ıiuü]n|s[ıiuü]n[ıiuü]z))(?!\w)", re.I)
+NOT_YOU_TR = {"insan", "için", "olsun", "gelsin", "kalsın", "versin", "etsin", "dursun", "yasin", "hüsün"}
 
 STAKE_EN = re.compile(r"\b(lose|lost|wasting|waste|quit|fail|broke|cost|risk|before|stop|never|die|dying|dead)\b", re.I)
-STAKE_TR = re.compile(r"(?<!\w)(kaybet|kaybed|boşa|harc|bırak|başarısız|maliyet|bedel|risk|önce|dur|asla|öl|bat|çöp|çalacak|çalıyor|hata|tehlike)\w*", re.I)
+STAKE_TR = re.compile(r"(?<!\w)(kaybet|kaybed|boşa|harc|bırak|başarısız|maliyet|bedel|risk|önce|dur|asla|öl|bat|çöp|çalacak|çalıyor|hata|tehlike|unut|boz|öde|sıfırdan|baştan|kork|yanlış|zarar|çök|silin|pahalı|geç kal)\w*", re.I)
 
 CURIOSITY_EN = re.compile(r"\b(why|how|what|which|until|before|but|nobody|almost|except|reason|actually)\b", re.I)
-CURIOSITY_TR = re.compile(r"(?<!\w)(neden|niye|nasıl|ne|hangi|kimse|hiç|ama|fakat|ancak|hariç|sebep|meğer|değil)\w*", re.I)
+CURIOSITY_TR = re.compile(r"(?<!\w)(neden|niye|nasıl|ne|hangi|kimse|hiç|ama|fakat|ancak|hariç|sebep|meğer|değil|farkında|oysa|halbuki|çoğu|tek|gerçek)\w*", re.I)
 
 CLOSED_EN = re.compile(r"\b(because|so that|which means)\b", re.I)
 CLOSED_TR = re.compile(r"(?<!\w)(çünkü|bu yüzden|demek oluyor ki)(?!\w)", re.I)
@@ -102,8 +104,11 @@ def specificity(t: str, lang: str) -> int:
 
 def address(t: str, lang: str) -> int:
     you_re = YOU_TR if lang == "tr" else YOU_EN
-    n = len(you_re.findall(t))
-    first = 30 if you_re.search(" ".join(t.split()[:6])) else 0
+    skip = NOT_YOU_TR if lang == "tr" else set()
+    hits = [m for m in you_re.finditer(lower_lang(t, lang)) if m.group(0) not in skip]
+    n = len(hits)
+    opening = len(" ".join(t.split()[:6]))
+    first = 30 if any(m.start() < opening for m in hits) else 0
     return max(0, min(100, 26 + n * 20 + first))
 
 

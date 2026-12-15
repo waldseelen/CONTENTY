@@ -70,7 +70,7 @@ flowchart LR
 | `audio_ok` | faceless | `tts_local.py` synthesizes each segment → `finalize.normalize` masters each one → `audio_verify.py` measures loudness (and word error rate when `faster-whisper` is installed) | `05-exports/audio_ok.json` |
 | `sample_ok` | faceless | `render_carousel.mjs --canary 2` renders two sample slides and fails on text overflow | `03-graphics/canary/render_report.json` |
 | `rendered` | both | faceless: full slide render + `assemble.py`. recorded: `remove-silence.py` (or the manual `02-cut/edit.mp4`) + `finalize.py` | `05-exports/final.mp4` |
-| `qc_passed` | both | `qc_gate.py` (format, loudness, true peak, dropouts) → `build_publish_pack.py` → `social_qc.py` → `build_publish_pack.py`; requires `all_gates_passed` | `05-exports/qc_video.json` |
+| `qc_passed` | both | `qc_gate.py` (format, loudness, true peak, dropouts) → thumbnail (`render_brand_kit.mjs`: approved thumbnail text over `03-graphics/thumbnail-bg.*` or a frame of the video; an existing `thumbnail.png` is kept) → `build_publish_pack.py` → `social_qc.py` → `build_publish_pack.py`; requires `all_gates_passed` | `05-exports/qc_video.json` |
 | `uploaded_private` | both | `stage_gate.py verify qc_passed`, requires `director_approved`, then `publish_adapter.py --adapter youtube --execute` | `05-exports/upload.json` |
 
 `factory.py run` walks the list for the job's format, calls the runner, and on success calls `stage_gate.py record`, which writes `receipts/<stage>.json` and updates `state.json`. `factory.py check` recomputes every hash. Default stop is `qc_passed`; anything beyond needs `--stop-at`.
@@ -131,6 +131,7 @@ All Python scripts accept `--help`. Most accept `--json`. Exit codes: `0` pass, 
 | :--- | :--- |
 | `gen_image.py` | Base image for thumbnail, banner or profile (Gemini or Pexels) |
 | `render_brand_kit.mjs` | Composes thumbnail, banner, profile from templates and channel brand tokens |
+| `browser_path.mjs` | The one browser lookup both renderers import (Playwright, Chrome, Edge, Brave) |
 | `build_publish_pack.py` | Stages publishable files under `07-publish/` and derives the manifest from QC reports |
 | `yt_title_lint.py`, `yt_hookscore.py` | Lint a title/thumbnail pair; score a hook before recording |
 | `yt_deadair.py`, `yt_retention.py` | Dead-air cut list from a transcript; retention leaks from a Studio export |

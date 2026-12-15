@@ -31,7 +31,7 @@ STRATEGY = {
     "viewer_problem": "They follow the recipe and the loaf still comes out dense.",
     "promise": "Spot the three mistakes that flatten a first loaf in under a minute.",
     "why_watch_now": "The next bake is this weekend and flour is not free.",
-    "hook": "3 mistakes ruin more first sourdough loaves than any others, and you made 2 of them this week.",
+    "hook": "Your loaf came out flat again, but it is not the recipe: 3 mistakes cost you every bake until you fix them.",
     "title_candidates": ["3 Sourdough Mistakes Every Beginner Makes", "Why Your First 3 Loaves Came Out Flat", "Stop Wasting Flour on These 3 Mistakes"],
     "title": "3 Sourdough Mistakes Every Beginner Makes",
     "thumbnail_text": "FLAT AGAIN",
@@ -114,8 +114,9 @@ def main() -> int:
 
         expect("factory run -> qc_passed", run(env, factory, "run", JOB_ID), 0)
         state = json.loads((job / "state.json").read_text(encoding="utf-8"))
-        if state["current_stage"] != "qc_passed" or not (job / "05-exports" / "final.mp4").is_file():
-            print(f"  [FAIL] expected current_stage=qc_passed with final.mp4, got {state['current_stage']}")
+        made = (job / "05-exports" / "final.mp4").is_file() and (job / "07-publish" / "youtube" / "thumbnail.png").is_file()
+        if state["current_stage"] != "qc_passed" or not made:
+            print(f"  [FAIL] expected current_stage=qc_passed with final.mp4 and thumbnail.png, got {state['current_stage']}")
             return 1
         expect("factory check (receipt hashes)", run(env, factory, "check", JOB_ID), 0)
         expect("publish blocked before approval", run(env, SCRIPTS / "publish_adapter.py", job), 1)

@@ -21,7 +21,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 from finalize import normalize, resolve_target
-from factory_strategy import check_strategy
+from factory_strategy import check_strategy, make_thumbnail
 from qc_checks import QCError, require_bin
 
 FLOWS: dict[str, tuple[str, ...]] = {
@@ -195,13 +195,14 @@ def stage_qc_passed(job: Job) -> tuple[Path, dict]:
     if job.fmt == "faceless":
         qc_args.append("--skip-visual-scan")  # held slides are frozen/dark by design; canary covers slide visuals
     run_tool("qc_gate.py", *qc_args)
+    thumbnail = make_thumbnail(job.dir, job.channel_path, job.exports / "final.mp4", lambda *a: run_tool(*a))
     run_tool("build_publish_pack.py", job.dir)
     run_tool("social_qc.py", job.dir, "--out-report", job.exports / "qc_social.json", "--json")
     run_tool("build_publish_pack.py", job.dir)
     summary = load_manifest(job.dir)["qc_summary"]
     if summary.get("all_gates_passed") is not True:
         raise StageError("GATES_NOT_PASSED", f"publish-manifest still reports missing/failed gates: {summary.get('missing_reports')}")
-    return report, {"all_gates_passed": True}
+    return report, {"all_gates_passed": True, "thumbnail": thumbnail}
 
 
 def stage_uploaded_private(job: Job) -> tuple[Path, dict]:

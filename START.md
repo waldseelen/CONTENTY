@@ -50,7 +50,8 @@ The factory writes no creative content by itself. You or your agent write the st
 | Vertical 9:16 Short cut from a finished job | `factory.py short` | Working |
 | Title, thumbnail text and concept, description opening | `strategy_ok` stage | Working; checked by local linters |
 | Captions, chapter validation | `finalize.py --ass`, `caption_and_chapters.py` | Working; transcription needs `faster-whisper` |
-| Thumbnail, channel banner, profile image | `gen_image.py` + `render_brand_kit.mjs` | Standalone tools |
+| Thumbnail | `render_brand_kit.mjs` | Made at `qc_passed` from the approved thumbnail text over a frame of the video; `03-graphics/thumbnail-bg.*` replaces the frame, an existing `thumbnail.png` is kept |
+| Channel banner, profile image | `gen_image.py` + `render_brand_kit.mjs` | Standalone tools |
 | Instagram carousel, X cards, thread | `render_carousel.mjs` + `social_qc.py` | Standalone tools |
 | Hours-long ambient video | `meditation_loop.py` | Not re-verified |
 | Private YouTube upload | `factory.py run <job> --stop-at uploaded_private` | Needs OAuth setup |
