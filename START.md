@@ -138,7 +138,15 @@ npm run web:install     # once
 npm run web             # builds, then serves http://127.0.0.1:4310
 ```
 
-The viewer is read-only. It shows the studio, every job with its stages, strategy, outputs per platform, checks and files (Markdown and JSON open as a preview or raw, so research notes in `00-source/` can be read in place), the platform table, and a command builder for new jobs. It never runs, approves or uploads anything; those stay in the terminal or with your agent. It reads `$CONTENTY_STUDIO` or `studio/`.
+The local viewer shows the studio, job stages, strategy, outputs by platform, checks, files, the platform table and a command builder. The Files tab opens Markdown and JSON as a preview or raw text. It follows the studio resolution order in [SPEC §8](SPEC.md#8-studio).
+
+### Review a draft
+
+Open a job and choose **Review**. Select **Whole job** to leave a comment before any media exists, or choose a draft. Starting a media note pauses playback and marks the current time. Use **Mark current time** to move it, **Whole file** to clear the anchor, or select a paragraph in a text preview. Select the decision, add your feedback and choose **Save feedback**.
+
+Click a timecode in the history to return to that point in the selected version. **Earlier version** means the original file is no longer current. **Superseded** marks a decision replaced by a later choice. A lost response can be retried with the same submission. Unsaved text survives live refresh while the tab stays open. Save before navigating away.
+
+Feedback stays in the job for your agent's next session. Choosing a cover records a preference and leaves the image files intact. **Accept edit** is editorial only. The panel cannot run commands, start OBS, approve a release or upload files.
 
 ### Targets, clips and live
 

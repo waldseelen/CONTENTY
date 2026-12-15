@@ -21,7 +21,7 @@ CONTENTY/
 ├── scripts/                     the engine: deterministic tools (section 4)
 ├── skills/                      agent guidance, one folder per topic (section 7)
 │   └── _library/                third-party skills from skills.sh, reference only (not loaded by default)
-├── web/                         read-only Next.js viewer over the studio files (SPEC 10); no database, no write path
+├── web/                         Next.js viewer with one job-scoped editorial feedback action (SPEC 10)
 ├── studio/                      PERSONAL, ignored by Git, relocatable with $CONTENTY_STUDIO
 │   ├── PROFILE.md               the creator: background, audience, voice, limits
 │   ├── <channel_id>/            one brand per folder
@@ -43,7 +43,8 @@ CONTENTY/
 │   ├── contenty-studio/         harness packaging: plugin manifest, optional MCP profiles
 │   └── contenty-cloud-gen/      opt-in paid cloud generation skills and their notes
 ├── references/                  catalogs of external tools and candidates not adopted
-├── tests/smoke.py               end-to-end test
+├── tests/smoke.py               engine smoke test
+├── tests/review.mjs             isolated browser and restart test for editorial feedback
 └── .claude/settings.json        hook that protects channel locks
 ```
 
@@ -171,6 +172,7 @@ All Python scripts accept `--help`. Most accept `--json`. Exit codes: `0` pass, 
 | Receipts, hash verification, lock guard | `stage_gate.py` |
 | Loudness target and mastering, caption burn-in | `finalize.py` |
 | QC thresholds and profiles | `qc_checks.py` |
+| Editorial feedback | `web/lib/review.ts` parses submissions, `web/lib/review-store.ts` resolves revisions and owns local persistence. The job page binds the server action to its job. |
 | Publish manifest and its two switches | `build_publish_pack.py` (+ `factory.py approve`) |
 | Voice backend selection | `tts_local.py`, driven by `channel.tts` |
 | Slide geometry and overflow rules | `render_carousel.mjs` + `templates/carousel/` |

@@ -2,7 +2,19 @@
 
 Sole owner of dates, gate results, and session history.
 
-## Gate status (2026-12-15)
+## 2026-12-15 — Director panel B and master handoff
+
+Scope: [plan.md](plan.md) §§63–73 and 87. The first handoff listed the original failures. Use this entry for the verified state. The next engineering item is [recorded and live smoke coverage](docs/ROADMAP.md#22-recorded-and-live-paths-in-the-smoke-test).
+
+- Baseline: `node tests/review.mjs` exited 1 at the intentionally disabled whole-job selector. The next regression reproduced a lost-response replay returning STALE after media replacement. Both have regression coverage.
+- Delivery: the existing job page now accepts job, file, time and paragraph feedback. Saved review JSON is immutable. The next-session procedure is in `skills/studio-router/SKILL.md`. No external agent is started by the panel.
+- `npm --prefix web run typecheck` exited 0. `npm --prefix web run build` exited 0 with no tracing warnings after scoping directory access. The initial build had three warnings. Inspected 12 build traces with 2,233 entries and found zero studio, secret or scratch paths.
+- `node tests/review.mjs` exited 0. Browser evidence includes whole-job notes, anchor seek/reload, simultaneous duplicate requests, mismatched bodies, a deliberately dropped response, explicit retry, replacement media, stale and superseded decisions, Turkish file names, malformed records, 110-entry history, cover retention, junction and non-directory refusal, mismatched identity, cross-tab and mobile writes, retention after a separate server process restart and the 4,096-record limit. Simulated EACCES and delayed unlink deliberately log warnings. The original media, publication manifest and job state remained unchanged.
+- Flat-dense review inspected at 390 and 1440 pixels in light and dark modes. Browser tests checked layout overflow, keyboard focus and reduced motion. A local clean clone with the pending ignore rule and job page overlaid showed the page to Git and ignored three unrelated/private media probes. The page remains uncommitted.
+- `npm run check` exited 0 with `CHECK PASS: 41 Python + 3 MJS scripts checked, 0 .sh scripts, LICENSE ok, 0 wikilinks, 0 personal paths, 18 JSON files valid.` `npm run smoke` exited 0 with `SMOKE PASS` (30 checks). `git diff --check` exited 0. Git reported line-ending conversion notices.
+- Limits: the engine smoke test uses a synthetic voice fixture and the live path ends at live_ready. No actual recording, external-agent editing session, speech recognition, live OBS connection, OAuth upload, public release or creator pilot was tested. Independent review raised record-capacity and post-link cleanup issues. Fixes preserve readable history at capacity and the success response after publication of a feedback record.
+
+## Earlier gate status (2026-12-15)
 
 | Gate | Command | Result |
 | :--- | :--- | :--- |

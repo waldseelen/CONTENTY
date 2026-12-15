@@ -1,6 +1,6 @@
 # ROADMAP — what exists, what is next
 
-The work queue for agents and contributors. Rules are in `CLAUDE.md`, contracts in `SPEC.md`, dated results in `PROGRESS.md`. This file only orders the work. When you finish an item, move it to "Built" in the same change and record the gate output in `PROGRESS.md`.
+Use the [master plan](../plan.md#part-xviii--development-roadmap) for approved phase order and [FUTURE.md](../FUTURE.md) for product horizons. This queue breaks phases into engineering tasks. Rules live in `CLAUDE.md`, contracts in `SPEC.md` and verification in `PROGRESS.md`. Move completed tasks to Built and record evidence in the same change.
 
 How to take an item: read `CLAUDE.md` in full, read the contract sections named in the item, state the acceptance check before you write code, and stop when it passes. One item per session. Never touch `studio/` or any `channel.json`.
 
@@ -16,12 +16,13 @@ How to take an item: read `CLAUDE.md` in full, read the contract sections named 
 | Artifact list | Every deliverable of a job in `07-publish/artifacts.json` | `SPEC.md` 9.2 |
 | Approval and upload safety | Human approval tied to the artifact list; private-only upload; no blind retry | `SPEC.md` 9.3 |
 | Thumbnail | Rendered at `qc_passed` from the approved text over a frame or a supplied background | `scripts/render_brand_kit.mjs` |
-| Viewer | Read-only Next.js app: studio, job (overview, strategy, outputs, checks, files with a Markdown / JSON reader), channel, platform table, command builder | `web/`, `SPEC.md` 10 |
+| Viewer | Local studio and jobs, channel, platform table, command builder and file previews | `web/`, `SPEC.md` 10 |
+| Director panel B | Revision-specific editorial feedback and next-session handoff | [Review plan](director-review.md), `SPEC.md` 10.1, `tests/review.mjs` |
 | Gates | `npm run check`, `npm run smoke` | `scripts/check_repo.py`, `tests/smoke.py` |
 
-## 2. Next (in this order)
+## 2. Engineering tasks by dependency
 
-Each item names the reason, the smallest complete change, and the check that proves it.
+Start [phase 1](../plan.md#88-phase-1--engine-reliability-and-capability-audit) with 2.2. Verify actual upload payloads against approval, remove scheduling from the private-only path and audit capabilities, licenses and Windows support. Run 2.1 with a separate authorized recording when available. Tasks 2.3–2.6 and 2.8 belong to distribution, 2.7 to the expanded panel. Follow the master plan for intervening phases.
 
 ### 2.1 Run one real recorded video end to end
 - **Why:** the `recorded` flow has never run on real footage since the strategy and targets stages were added. Everything below builds on it.
@@ -74,7 +75,7 @@ Each item names the reason, the smallest complete change, and the check that pro
 
 ## 4. Not planned
 
-- An agent or chat embedded in the viewer. Agents work from the terminal; the viewer stays a reader.
+- An embedded agent or chat. External agents consume the editorial records from the job.
 - A database. Files in the studio remain the single source of truth.
 - Automatic public publishing, scheduled or otherwise.
 - Paid media services as a default path.

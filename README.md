@@ -116,7 +116,7 @@ python scripts/factory.py run <job_id> --stop-at uploaded_private   # private dr
 python scripts/factory.py short <job_id> --start 61.2 --end 118.0   # 9:16 clip
 ```
 
-To look at your jobs, outputs and checks in a browser, run `npm run web:install` once and then `npm run web`: a read-only viewer opens on `http://127.0.0.1:4310`.
+Run `npm run web:install` once and then `npm run web`. Open [the local studio](http://127.0.0.1:4310) to inspect jobs, outputs and checks. [Review a draft](START.md#review-a-draft) to leave timed feedback, mark paragraphs or select a cover for your agent. Publication stays a separate human action.
 
 The full walkthrough, with every file format and a failure table, is in [`START.md`](./START.md).
 

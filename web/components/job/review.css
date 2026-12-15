@@ -1,0 +1,27 @@
+.review { overflow-wrap: anywhere; }
+.review-head { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-3); }
+.review-field { display: grid; gap: var(--space-1); font-weight: 500; min-width: 0; }
+.review-head .review-field { flex: 1 1 380px; }
+.review-field .input { width: 100%; min-width: 0; font-weight: 400; }
+.review-field textarea.input { height: auto; min-height: 92px; resize: vertical; padding: var(--space-2); }
+.review-cover, .review-saved { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.review-cover { min-height: 32px; min-width: 0; }
+.review-saved { color: var(--success); }
+.review-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--space-5); align-items: start; }
+.review-preview { display: grid; gap: var(--space-2); min-width: 0; }
+.review-audio { display: block; width: 100%; height: 54px; }
+.review-script { max-height: 420px; overflow: auto; padding: var(--space-1); background: var(--surface-raised); border-radius: var(--radius-control); }
+.review-script button { display: flex; width: 100%; text-align: left; gap: var(--space-3); padding: var(--space-3); background: transparent; color: var(--text-primary); border: 0; font: inherit; white-space: pre-wrap; cursor: pointer; }
+.review-script button:hover { background: var(--surface-hover); }
+.review-script button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 2px 0 var(--accent); }
+.review button:disabled, .review .input:disabled { cursor: not-allowed; opacity: 0.55; }
+.review .review-save { background: var(--text-primary); color: var(--canvas); border-color: var(--text-primary); }
+.review .review-save:hover { background: var(--text-muted); }
+.review [role="alert"] { color: var(--danger); }
+.review-entry { padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.review-entry time { margin-left: auto; }
+.review-entry p { margin-top: var(--space-2); white-space: pre-wrap; }
+@media (max-width: 920px) {
+  .review-grid { grid-template-columns: minmax(0, 1fr); }
+  .review-entry time { margin-left: 0; }
+}

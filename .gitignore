@@ -19,6 +19,11 @@ Thumbs.db
 # Job workspaces (raw footage, renders, receipts) never enter Git
 studio/
 jobs/
+!web/app/jobs/
+web/app/jobs/*
+!web/app/jobs/\[id\]/
+web/app/jobs/\[id\]/*
+!web/app/jobs/\[id\]/page.tsx
 
 # Viewer build output and scratch clones
 .next/

@@ -30,7 +30,7 @@ export function Nav(): React.JSX.Element {
         ))}
       </nav>
       <div className="rail-foot">
-        <span className="badge badge-neutral">read-only</span>
+        <span className="badge badge-neutral">Local studio</span>
         <ThemeToggle />
       </div>
     </header>

@@ -2,7 +2,7 @@
   "name": "contenty-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Read-only viewer for the CONTENTY studio (files on disk, no write path)",
+  "description": "Local CONTENTY viewer with job-scoped editorial feedback",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 4310",
     "build": "next build",

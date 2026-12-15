@@ -8,7 +8,7 @@ import "./job.css";
 
 export const metadata: Metadata = {
   title: { default: "CONTENTY", template: "%s - CONTENTY" },
-  description: "Read-only viewer for the CONTENTY studio",
+  description: "Review local CONTENTY jobs and leave editorial feedback",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }): Promise<React.JSX.Element> {

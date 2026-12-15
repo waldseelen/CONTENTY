@@ -155,5 +155,23 @@ Flow: `strategy_ok → live_ready → data_ok → rendered → qc_passed → tar
 
 ## 10. Viewer (`web/`)
 
-A read-only Next.js app. It has no database and no write path: every screen is rendered from the files named in sections 1, 8 and 9 plus `templates/factory/flows.json` and `platforms.json`. It never runs engine commands, never approves, never uploads. It serves on `127.0.0.1` only. Studio location: `$CONTENTY_STUDIO`, else `<repo>/studio`. Text files of a job (`.md`, `.json`, `.txt`, subtitles; up to 512 KB) open in the Files tab as a rendered preview or as raw text; Markdown notes in `00-source/` are linked from the job overview. Media is streamed by one route that resolves paths inside the studio root only (no `..`, no absolute paths, no NUL) and honours `Range` requests.
+The Next.js app binds to `127.0.0.1`. It reads studio files per §8, with jobs under the studio's `jobs/` folder. It does not use the engine-only `STUDIO_JOBS` override. The Files tab previews text and subtitles up to 512 KiB per file. The media route serves studio-relative paths with byte ranges, excluding traversal, absolute paths, NUL and secrets. The app has no database, command runner, release approval or uploader.
+
+### 10.1 Editorial feedback
+
+The sole mutation is the job page's local server action for `?tab=review`. It binds the job ID on the server, checks the loopback host and matching origin, validates the state and rejects redirected directories. A missing feedback folder is normal. Create it on the first valid write. Block inaccessible or unsafe storage.
+
+One immutable UTF-8 JSON file per submission lives at `06-metadata/review/<id>.json`. Publishing the completed temporary file uses an exclusive hard link on the same local filesystem. The storage volume must support hard links. A retry of an existing ID with the same normalized payload returns the saved record, even after a new render. A different payload conflicts. New submissions check the current inventory and revision.
+
+| Field | Contract |
+| --- | --- |
+| `id`, `jobId`, `createdAt` | Lowercase UUID matching the filename, server-bound job, UTC ISO timestamp |
+| `target`, `revision` | Job-relative path with forward slashes and a preview fingerprint, or empty target and `job` for general comments |
+| `decision` | `comment`, `accept`, `reject`, `favorite` or image-only `thumbnail`. Whole job permits only `comment`. |
+| `note` | Trimmed text, up to 2,000 UTF-16 code units. Required for comments. |
+| `atMs`, `paragraph` | Nullable mutually exclusive anchors. Nonnegative integer media milliseconds or a one-based paragraph index. Two nulls address the whole file or job. |
+
+For media and text, the preview fingerprint is SHA-256 of the UTF-8 pipe-joined job-relative path and Node bigint lstat values `ino`, `size`, `mtimeNs`, `ctimeNs`, in order. A new fingerprint requires a new review. Publication integrity uses separate content hashes. The inventory scans up to 800 entries across job folders, descends two levels inside each and limits combined text previews to 512 KiB. A missing item is never assumed to match an earlier version.
+
+Sort by `createdAt` then ID descending. For the same target, revision and anchor, the first acceptance or rejection supersedes earlier verdicts. The first thumbnail decision is the job-wide selection, even beyond the first 100 visible entries. A replaced cover stays marked as historical. Never automatically substitute another file. The viewer expands in 100-entry increments. The single-job scan is capped at 4,096 JSON files, with writes blocked at capacity. Invalid records produce a warning. Originals, locks, stage receipts and publishing approval are outside this mutation.
 
